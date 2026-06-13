@@ -1739,11 +1739,21 @@ public class Main {
             return;
         }
 
-        // `/` 键：写入字符后立即触发补全菜单
-        // callWidget 在 ReentrantLock 可重入保护下安全调用；dumb 终端下也能列出候选
+        // `/` 键：写入字符后弹出 ANSI 自绘菜单；用户选中后写入 buffer，Esc/取消则保留已输入内容
+        // dumb 终端下 SlashCommandMenu.show() 返回 null，自动降级为 JLine 自带 Tab 补全
         lineReader.getWidgets().put("paicli-slash-command-hint", () -> {
             lineReader.getBuffer().write("/");
-            lineReader.callWidget(LineReader.COMPLETE_WORD);
+            String currentInput = lineReader.getBuffer().toString();
+            SlashCommandMenu menu = new SlashCommandMenu(lineReader);
+            String chosen = menu.show(currentInput);
+            if (chosen != null) {
+                // 用选中的命令替换整个 buffer
+                lineReader.getBuffer().clear();
+                lineReader.getBuffer().write(chosen.stripTrailing());
+                lineReader.getBuffer().cursor(lineReader.getBuffer().length());
+            }
+            lineReader.callWidget(LineReader.REDRAW_LINE);
+            lineReader.callWidget(LineReader.REDISPLAY);
             return true;
         });
 
