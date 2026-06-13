@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -52,6 +53,11 @@ public class WechatAccountStore {
 
     public WechatAccount createAccount(String token, String accountId, String baseUrl, String boundUserId,
                                        String workspace) {
+        return createAccount(token, accountId, baseUrl, boundUserId, workspace, List.of(), List.of());
+    }
+
+    public WechatAccount createAccount(String token, String accountId, String baseUrl, String boundUserId,
+                                       String workspace, List<String> commandAllowlist, List<String> mcpAllowlist) {
         return new WechatAccount(
                 token,
                 accountId,
@@ -59,7 +65,9 @@ public class WechatAccountStore {
                 boundUserId,
                 workspace,
                 "",
-                Instant.now().toString());
+                Instant.now().toString(),
+                commandAllowlist,
+                mcpAllowlist);
     }
 
     public Path mediaDir() {

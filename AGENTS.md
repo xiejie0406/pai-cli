@@ -132,7 +132,7 @@ src/main/java/com/paicli/
 - 用户无法批准策略拒绝的请求
 - PathGuard 强制路径限定在项目根内
 - CommandGuard 是辅助黑名单，不是主防线
-- 微信 iLink 通道没有人工审批面板，必须走非交互式默认拒绝策略：只读工具默认允许，`execute_command` 必须精确命中命令白名单，`mcp__*` 必须命中 MCP 白名单，`revert_turn` 和浏览器会话切换默认拒绝，文件写入仍由 PathGuard 限定在绑定 workspace 内。
+- 微信 iLink 通道没有人工审批面板，必须走非交互式默认拒绝策略：只读工具默认允许，`execute_command` 必须精确命中命令白名单，`mcp__*` 必须命中 MCP 白名单，`revert_turn` 和浏览器会话切换默认拒绝，文件写入仍由 PathGuard 限定在绑定 workspace 内。命令白名单与 MCP 白名单在 `wechat setup`（或 `/wechat setup`）扫码绑定后交互输入，持久化到账号文件 `~/.paicli/wechat/accounts/latest.json`；留空表示全部拒绝。
 
 ### Plan 审阅交互
 

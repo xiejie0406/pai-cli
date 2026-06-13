@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 
 public final class WechatCommandMain {
@@ -61,19 +62,42 @@ public final class WechatCommandMain {
         if (!login.connected()) {
             throw new IllegalStateException("扫码绑定未完成: " + login.message());
         }
+
+        System.out.println();
+        System.out.println("微信通道默认拒绝 execute_command 与 MCP 工具（远程入口无法弹窗审批）。");
+        System.out.print("允许的只读命令白名单（逗号分隔，须与模型发起的命令完全一致，回车跳过表示全部拒绝）: ");
+        List<String> commandAllowlist = parseAllowlist(in.readLine());
+        System.out.print("允许的 MCP server 或工具白名单（逗号分隔，回车跳过表示全部拒绝）: ");
+        List<String> mcpAllowlist = parseAllowlist(in.readLine());
+
         WechatAccount account = store.createAccount(
                 login.token(),
                 login.accountId(),
                 login.baseUrl(),
                 login.userId(),
-                workspace);
+                workspace,
+                commandAllowlist,
+                mcpAllowlist);
         store.save(account);
         System.out.println("微信通道绑定完成");
         System.out.println("账号: " + login.accountId());
         System.out.println("工作区: " + workspace);
+        System.out.println("命令白名单: " + (commandAllowlist.isEmpty() ? "（空，全部拒绝）" : String.join(", ", commandAllowlist)));
+        System.out.println("MCP 白名单: " + (mcpAllowlist.isEmpty() ? "（空，全部拒绝）" : String.join(", ", mcpAllowlist)));
         System.out.println("setup 已退出；启动通道后才会保持在线。");
         printStartHint();
         return 0;
+    }
+
+    public static List<String> parseAllowlist(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return List.of();
+        }
+        return java.util.Arrays.stream(raw.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isBlank())
+                .distinct()
+                .toList();
     }
 
     private static int start() {

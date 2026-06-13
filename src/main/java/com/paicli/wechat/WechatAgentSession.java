@@ -41,7 +41,8 @@ public class WechatAgentSession implements AutoCloseable {
         }
         Path workspace = Path.of(account.workspace() == null || account.workspace().isBlank() ? "." : account.workspace())
                 .toAbsolutePath().normalize();
-        WechatPolicyConfig policyConfig = WechatPolicyConfig.forWorkspace(workspace);
+        WechatPolicyConfig policyConfig = new WechatPolicyConfig(
+                workspace, account.commandAllowlist(), account.mcpAllowlist(), 50, 64_000);
         WechatToolRegistry registry = new WechatToolRegistry(new WechatPolicyDecider(policyConfig));
         registry.setProjectPath(workspace.toString());
         this.renderer = new WechatTerminalRenderer(localRenderer, sender);

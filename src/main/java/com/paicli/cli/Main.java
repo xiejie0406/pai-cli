@@ -1185,16 +1185,34 @@ public class Main {
             if (!login.connected()) {
                 throw new IllegalStateException("扫码绑定未完成: " + login.message());
             }
+
+            out.println("微信通道默认拒绝 execute_command 与 MCP 工具（远程入口无法弹窗审批）。");
+            String commandRaw;
+            String mcpRaw;
+            renderer.beforeInput();
+            try {
+                commandRaw = lineReader.readLine("允许的只读命令白名单（逗号分隔，须与模型发起的命令完全一致，回车跳过表示全部拒绝）: ");
+                mcpRaw = lineReader.readLine("允许的 MCP server 或工具白名单（逗号分隔，回车跳过表示全部拒绝）: ");
+            } finally {
+                renderer.afterInput();
+            }
+            List<String> commandAllowlist = com.paicli.wechat.WechatCommandMain.parseAllowlist(commandRaw);
+            List<String> mcpAllowlist = com.paicli.wechat.WechatCommandMain.parseAllowlist(mcpRaw);
+
             WechatAccount account = store.createAccount(
                     login.token(),
                     login.accountId(),
                     login.baseUrl(),
                     login.userId(),
-                    workspace);
+                    workspace,
+                    commandAllowlist,
+                    mcpAllowlist);
             store.save(account);
             out.println("微信通道绑定完成");
             out.println("账号: " + login.accountId());
             out.println("工作区: " + workspace);
+            out.println("命令白名单: " + (commandAllowlist.isEmpty() ? "（空，全部拒绝）" : String.join(", ", commandAllowlist)));
+            out.println("MCP 白名单: " + (mcpAllowlist.isEmpty() ? "（空，全部拒绝）" : String.join(", ", mcpAllowlist)));
             return account;
         } catch (UserInterruptException e) {
             throw e;
