@@ -60,7 +60,6 @@ import org.jline.terminal.TerminalBuilder;
 import org.jline.terminal.Attributes;
 import org.jline.reader.LineReader;
 import org.jline.reader.LineReaderBuilder;
-import org.jline.reader.impl.LineReaderImpl;
 import org.jline.reader.MaskingCallback;
 import org.jline.reader.EndOfFileException;
 import org.jline.reader.History;
@@ -233,7 +232,14 @@ public class Main {
         }
         AtomicReference<LlmClient> llmClientRef = new AtomicReference<>(llmClient);
 
-        try (Terminal terminal = TerminalBuilder.builder().system(true).dumb(true).build()) {
+        // 优先尝试 system 终端（获得 ANSI/补全能力），失败则回退 dumb（CI 等无 TTY 环境）
+        Terminal terminal0;
+        try {
+            terminal0 = TerminalBuilder.builder().system(true).build();
+        } catch (Exception e) {
+            terminal0 = TerminalBuilder.builder().system(true).dumb(true).build();
+        }
+        try (Terminal terminal = terminal0) {
             refreshTerminalColumns(terminal);
             TerminalHitlHandler terminalHitlHandler = new TerminalHitlHandler(false);
             SwitchableHitlHandler hitlHandler = new SwitchableHitlHandler(terminalHitlHandler);
@@ -1729,13 +1735,11 @@ public class Main {
             return;
         }
 
-        // `/` 键：写入字符后注入 Tab 触发补全菜单
-        // runMacro("\t") 把 Tab 推入输入队列，widget 返回后 JLine 自然触发补全，不会死锁
+        // `/` 键：写入字符后立即触发补全菜单
+        // callWidget 在 ReentrantLock 可重入保护下安全调用；dumb 终端下也能列出候选
         lineReader.getWidgets().put("paicli-slash-command-hint", () -> {
             lineReader.getBuffer().write("/");
-            if (lineReader instanceof LineReaderImpl impl) {
-                impl.runMacro("\t");
-            }
+            lineReader.callWidget(LineReader.COMPLETE_WORD);
             return true;
         });
 
