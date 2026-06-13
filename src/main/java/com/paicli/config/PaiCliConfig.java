@@ -118,6 +118,7 @@ public class PaiCliConfig {
             case "kimi" -> "KIMI_MODEL";
             case "freellmapi" -> "FREELLMAPI_MODEL";
             case "xfyun" -> "XFYUN_MAAS_MODEL";
+            case "minimax" -> "MINIMAX_MODEL";
             default -> provider.toUpperCase() + "_MODEL";
         };
 
@@ -164,6 +165,7 @@ public class PaiCliConfig {
             case "kimi" -> "KIMI_API_KEY";
             case "freellmapi" -> "FREELLMAPI_API_KEY";
             case "xfyun" -> "XFYUN_MAAS_API_KEY";
+            case "minimax" -> "MINIMAX_API_KEY";
             default -> provider.toUpperCase() + "_API_KEY";
         };
 
@@ -208,6 +210,7 @@ public class PaiCliConfig {
             case "kimi" -> "KIMI_BASE_URL";
             case "freellmapi" -> "FREELLMAPI_BASE_URL";
             case "xfyun" -> "XFYUN_MAAS_BASE_URL";
+            case "minimax" -> "MINIMAX_BASE_URL";
             default -> provider.toUpperCase() + "_BASE_URL";
         };
 
