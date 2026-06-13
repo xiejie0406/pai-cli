@@ -221,6 +221,12 @@ public class Main {
             return;
         }
 
+        // 交互模式需要 JLine JNI 终端。JDK 21 下 native access 默认关闭，且 manifest
+        // 的 Enable-Native-Access 属性在 JDK 21 不生效（JDK 22+ 才支持），只能靠命令行
+        // --enable-native-access=ALL-UNNAMED。这里探测并在缺失时用该 flag 自重启子 JVM，
+        // 让用户照常 `java -jar` 即可获得真实终端（弹出菜单、补全等）。
+        ensureNativeAccessOrRelaunch(args);
+
         configureLogging();
 
         PaiCliConfig config = PaiCliConfig.load();
@@ -943,6 +949,62 @@ public class Main {
         if (args == null) return false;
         for (String a : args) if ("--resume".equals(a)) return true;
         return false;
+    }
+
+    /**
+     * 确保 JLine JNI 所需的 native access 已启用；JDK 21 下默认关闭时，用
+     * --enable-native-access=ALL-UNNAMED 重启子 JVM（继承 stdio，保留真实终端）。
+     * 哨兵环境变量 PAICLI_RELAUNCHED 防止无限重启。
+     */
+    static void ensureNativeAccessOrRelaunch(String[] args) {
+        if (System.getenv("PAICLI_RELAUNCHED") != null) {
+            return; // 已是重启后的子进程
+        }
+        if (nativeAccessEnabled()) {
+            return; // 已启用（JDK 22+ manifest 生效、或用户已带 flag）
+        }
+        try {
+            String javaBin = System.getProperty("java.home")
+                    + File.separator + "bin" + File.separator
+                    + (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win") ? "java.exe" : "java");
+            List<String> cmd = new ArrayList<>();
+            cmd.add(javaBin);
+            cmd.add("--enable-native-access=ALL-UNNAMED");
+            // 保留原 JVM 参数（-Xmx、-D... 等），不含 -cp/-jar/主类/程序参数
+            cmd.addAll(java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments());
+            cmd.add("-cp");
+            cmd.add(System.getProperty("java.class.path"));
+            cmd.add(Main.class.getName());
+            if (args != null) {
+                for (String a : args) cmd.add(a);
+            }
+            ProcessBuilder pb = new ProcessBuilder(cmd).inheritIO();
+            pb.environment().put("PAICLI_RELAUNCHED", "1");
+            Process proc = pb.start();
+            int code = proc.waitFor();
+            System.exit(code);
+        } catch (Exception e) {
+            // 重启失败则继续（降级为 dumb 终端），不阻断启动
+            System.err.println("⚠ 无法以 native access 模式重启，终端功能将降级: " + e.getMessage());
+        }
+    }
+
+    /** 反射构造 JLine JniTerminalProvider 探测 native access 是否就绪。 */
+    private static boolean nativeAccessEnabled() {
+        try {
+            Class<?> p = Class.forName("org.jline.terminal.impl.jni.JniTerminalProvider");
+            p.getDeclaredConstructor().newInstance();
+            return true;
+        } catch (Throwable t) {
+            Throwable root = t;
+            while (root.getCause() != null) root = root.getCause();
+            if (root instanceof UnsupportedOperationException
+                    && String.valueOf(root.getMessage()).contains("Native access")) {
+                return false; // 明确是 native access 未启用
+            }
+            // 其他失败与 native access 无关，不触发重启
+            return true;
+        }
     }
 
     private static void runHeadlessMode(String[] args) {
