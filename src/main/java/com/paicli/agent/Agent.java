@@ -167,6 +167,8 @@ public class Agent {
                 log.warn("ReAct run exhausted budget: reason={}, iteration={}, tokens={}/{}",
                         exitReason, budget.iteration(),
                         budget.totalInputTokens() + budget.totalOutputTokens(), budget.tokenBudget());
+                // 退出前 flush 残留的流式缓冲，避免最后一轮已渲染的正文卡在 buffer 里丢失
+                streamRenderer.finish();
                 pushStatus(budget, startNanos, "idle");
                 return "❌ " + description;
             }
