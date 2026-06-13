@@ -38,4 +38,34 @@ class WechatTerminalRendererTest {
         assertEquals(1, sent.size());
         assertEquals(200, sent.get(0).length());
     }
+
+    @Test
+    void sentTextAccumulatesAcrossFlushesAndResetClears() {
+        List<String> sent = new ArrayList<>();
+        WechatTerminalRenderer renderer = new WechatTerminalRenderer(new PlainRenderer(), sent::add);
+
+        // 中间轮：发出一段中间话
+        renderer.appendAssistantContentDelta("我先查一下。");
+        renderer.finishAssistantContent();
+        // 最终轮：发出最终回复
+        renderer.appendAssistantContentDelta("查询结果是 42。");
+        renderer.finishAssistantContent();
+
+        String all = renderer.sentText();
+        assertTrue(all.contains("我先查一下。"), "已发文本应包含中间话");
+        assertTrue(all.contains("查询结果是 42。"), "已发文本应包含最终回复");
+
+        renderer.resetWechatStream();
+        assertEquals("", renderer.sentText());
+    }
+
+    @Test
+    void emptyFinishDoesNotMarkSentText() {
+        List<String> sent = new ArrayList<>();
+        WechatTerminalRenderer renderer = new WechatTerminalRenderer(new PlainRenderer(), sent::add);
+
+        renderer.finishAssistantContent();
+        assertEquals("", renderer.sentText());
+        assertTrue(sent.isEmpty());
+    }
 }

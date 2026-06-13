@@ -17,6 +17,7 @@ public class WechatTerminalRenderer implements Renderer {
     private final Renderer delegate;
     private final WechatRenderer wechatRenderer;
     private boolean sentContent;
+    private final StringBuilder sentText = new StringBuilder();
     private long lastFlushNanos;
 
     public WechatTerminalRenderer(Renderer delegate, WechatMessageSender sender) {
@@ -27,6 +28,7 @@ public class WechatTerminalRenderer implements Renderer {
     public synchronized void resetWechatStream() {
         wechatRenderer.flushBuffer();
         sentContent = false;
+        sentText.setLength(0);
         lastFlushNanos = 0L;
     }
 
@@ -34,6 +36,11 @@ public class WechatTerminalRenderer implements Renderer {
         boolean sent = sentContent;
         sentContent = false;
         return sent;
+    }
+
+    /** 返回本 turn 流式已实际发送到微信的全文（已过 filterMarkdown）。 */
+    public synchronized String sentText() {
+        return sentText.toString();
     }
 
     @Override
@@ -175,8 +182,14 @@ public class WechatTerminalRenderer implements Renderer {
         if (wechatRenderer.pendingChars() <= 0) {
             return;
         }
-        wechatRenderer.flushBuffer();
-        sentContent = true;
+        String flushed = wechatRenderer.flushBuffer();
+        if (flushed != null && !flushed.isBlank()) {
+            if (sentText.length() > 0) {
+                sentText.append('\n');
+            }
+            sentText.append(flushed);
+            sentContent = true;
+        }
         lastFlushNanos = System.nanoTime();
     }
 }

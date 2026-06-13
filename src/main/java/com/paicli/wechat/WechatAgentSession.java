@@ -75,10 +75,7 @@ public class WechatAgentSession implements AutoCloseable {
         }
         try {
             String result = running.get();
-            if (renderer.consumeSentContentFlag()) {
-                return "";
-            }
-            return result == null ? "" : result;
+            return alreadyStreamed(result, renderer.sentText()) ? "" : (result == null ? "" : result);
         } catch (CancellationException e) {
             return "已取消当前任务。";
         } catch (InterruptedException e) {
@@ -94,6 +91,33 @@ public class WechatAgentSession implements AutoCloseable {
             }
             running = null;
         }
+    }
+
+    /**
+     * 判断 run() 返回的最终回复是否已经通过流式发送到微信，避免重复推送。
+     *
+     * 旧实现用「本 turn 流式发过任何 content」这个布尔标志去重，导致中间轮（带工具调用）
+     * 发过「我先查一下」之类的中间话后，最终回复即便没单独发出，也会被误判为已发而丢失。
+     * 这里改为内容比对：只有当流式已发文本确实包含最终回复的实质内容时才跳过，否则补发。
+     */
+    static boolean alreadyStreamed(String result, String sentText) {
+        if (result == null || result.isBlank()) {
+            return true;
+        }
+        String normalizedResult = normalizeForCompare(result);
+        if (normalizedResult.isEmpty()) {
+            return true;
+        }
+        return normalizeForCompare(sentText).contains(normalizedResult);
+    }
+
+    private static String normalizeForCompare(String text) {
+        if (text == null) {
+            return "";
+        }
+        // 流式发出的文本经过 filterMarkdown 处理，裸返回值没有；统一归一化后再比对，
+        // 并去掉所有空白，避免分块/换行差异导致 contains 误判。
+        return WechatRenderer.filterMarkdown(text).replaceAll("\\s+", "");
     }
 
     public synchronized void cancel() {

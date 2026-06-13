@@ -87,11 +87,11 @@ public class WechatRenderer implements Renderer {
         return buffer.length();
     }
 
-    public synchronized void flushBuffer() {
+    public synchronized String flushBuffer() {
         String captured = buffer.toString().trim();
         buffer.setLength(0);
         if (captured.isBlank()) {
-            return;
+            return "";
         }
         for (String chunk : split(captured)) {
             try {
@@ -100,6 +100,7 @@ public class WechatRenderer implements Renderer {
                 throw new IllegalStateException("微信消息发送失败: " + e.getMessage(), e);
             }
         }
+        return captured;
     }
 
     static String filterMarkdown(String text) {
