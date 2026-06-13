@@ -1,12 +1,12 @@
-# AGENTS Reference: Detailed Feature Behavior
+﻿# AGENTS 参考：详细功能行为
 
-This document contains detailed feature behavior descriptions, configuration reading orders, and implementation notes that were previously in `AGENTS.md`. Consult this when working on specific modules.
+本文件收录了原先位于 `AGENTS.md` 中的详细功能行为说明、配置读取顺序与实现要点。在具体模块上工作时可参阅本文件。
 
-For the primary entry point, see `/AGENTS.md`.
+主入口见 `/AGENTS.md`。
 
 ---
 
-## Configuration Reading Orders
+## 配置读取顺序
 
 ### API Key
 
@@ -15,7 +15,7 @@ For the primary entry point, see `/AGENTS.md`.
 3. 仓库当前目录下的 `.env`
 4. 用户主目录下的 `.env`
 
-### Persistence Locations
+### 持久化位置
 
 | 数据 | 默认路径 | 覆盖方式 |
 |------|----------|----------|
@@ -26,32 +26,32 @@ For the primary entry point, see `/AGENTS.md`.
 | Side-Git 快照 | `~/.paicli/snapshots/<project_hash>/<worktree_hash>/.git` | `PAICLI_SNAPSHOT_DIR` / `-Dpaicli.snapshot.dir` |
 | 后台任务 | `~/.paicli/tasks/tasks.db` | — |
 
-### Snapshot Config
+### 快照配置
 
 系统属性 > 环境变量 > 默认值：`paicli.snapshot.enabled`(true) / `paicli.snapshot.max`(50) / `paicli.snapshot.excludes`(.git,.paicli/snapshots,target,node_modules,dist,.idea,*.class,*.jar) / `paicli.snapshot.dir`(~/.paicli/snapshots)
 
-### Embedding Config
+### Embedding 配置
 
 环境变量 > 系统属性 > 默认值：`EMBEDDING_PROVIDER`(ollama) / `EMBEDDING_MODEL`(nomic-embed-text:latest) / `EMBEDDING_BASE_URL`(http://localhost:11434)
 
-### Log Config
+### 日志配置
 
 系统属性 > 环境变量/.env > 默认值：`PAICLI_LOG_DIR`(~/.paicli/logs) / `PAICLI_LOG_LEVEL`(INFO) / `PAICLI_LOG_MAX_HISTORY`(7) / `PAICLI_LOG_MAX_FILE_SIZE`(10MB) / `PAICLI_LOG_TOTAL_SIZE_CAP`(100MB)
 
-### ReAct/SubAgent Budget Config
+### ReAct / SubAgent 预算配置
 
 系统属性 > 默认值：`paicli.react.token.budget`(Integer.MAX_VALUE) / `paicli.react.stagnation.window`(3) / `paicli.react.hard.max.iterations`(50)
 
-设计取舍：长上下文模型默认不再以 80% x window 为硬限。死循环防护由 stagnation 检测（连续 3 轮相同工具调用）和 hardMaxIterations（50 轮）兜底。Token 显示行 `📊 Token: 已用 X / Y` 的 Y 是软提示，不代表强制限制。
+设计取舍：长上下文模型默认不再以 80% × window 为硬限。死循环防护由 stagnation 检测（连续 3 轮相同工具调用）和 hardMaxIterations（50 轮）兜底。Token 显示行 `📊 Token: 已用 X / Y` 的 Y 是软提示，不代表强制限制。
 
-### LLM HTTP Timeout Config
+### LLM HTTP 超时配置
 
 系统属性 > 默认值：`paicli.llm.connect.timeout.seconds`(60) / `paicli.llm.read.timeout.seconds`(300) / `paicli.llm.write.timeout.seconds`(60) / `paicli.llm.call.timeout.seconds`(600)
 
 SSE 流式下 readTimeout 是两次 read 间最大间隔，GLM-5.1 生成大段 reasoning 时可能长时间静默，所以放宽到 300 秒。
 DeepSeek 流式调用默认使用 HTTP/1.1，避免部分 HTTP/2 网关在长 SSE 响应中重置 stream，表现为 `stream was reset: INTERNAL_ERROR`。
 
-### Web Search Provider Config
+### Web Search Provider 配置
 
 1. `SEARCH_PROVIDER` 显式指定 `zhipu` / `serpapi` / `searxng`
 2. 未指定时按 Key 自动判断：`GLM_API_KEY` → zhipu / `SERPAPI_KEY` → serpapi / `SEARXNG_URL` → searxng
@@ -59,11 +59,11 @@ DeepSeek 流式调用默认使用 HTTP/1.1，避免部分 HTTP/2 网关在长 SS
 
 各 provider：zhipu(`GLM_API_KEY` + 可选 `ZHIPU_SEARCH_ENGINE`) / serpapi(`SERPAPI_KEY`) / searxng(`SEARXNG_URL`)
 
-### Web Fetch Security (NetworkPolicy)
+### Web Fetch 安全（NetworkPolicy）
 
 scheme 白名单(http/https) / 主机黑名单(localhost/loopback/link-local/site-local) / 响应体上限 5MB / 超时 30s / 限流 30次/60s
 
-### MCP Config
+### MCP 配置
 
 1. 用户级：`~/.paicli/mcp.json`
 2. 项目级：`.paicli/mcp.json`
@@ -74,9 +74,9 @@ scheme 白名单(http/https) / 主机黑名单(localhost/loopback/link-local/sit
 
 ---
 
-## Detailed Feature Behavior
+## 详细功能行为
 
-### ReAct Mode
+### ReAct 模式
 
 - 主入口：`Agent.java`
 - 退出条件由 LLM 自决（不返回 tool_calls 即结束）
@@ -85,7 +85,7 @@ scheme 白名单(http/https) / 主机黑名单(localhost/loopback/link-local/sit
 - inline 流式回答用低调 `▪` 标记起始，不再输出强标题；plain / 非流式兜底仍可使用传统 reasoning + answer 文本
 - `TerminalMarkdownRenderer` 渲染 Markdown 表格时按终端列宽分配列宽，长内容在单元格内部换行；CJK 字符按显示宽度计算，避免表格行被终端自动折断后错位
 
-### Long Context Engineering
+### 长上下文工程
 
 - `ContextProfile` 计算 short/balanced/long 模式
 - GLM-5.1: 200k / DeepSeek V4: 1M / StepFun: 256k / Kimi K2.6: 256k / FreeLLMAPI: 128k
@@ -93,7 +93,7 @@ scheme 白名单(http/https) / 主机黑名单(localhost/loopback/link-local/sit
 - prompt caching：能力声明 + cached usage 解析
 - 自动压缩阈值按 Claude Code 风格预留空间：`maxContextWindow - min(20k, window/4) - min(13k, window/8)`；200k 窗口约 167k 触发，1M 窗口约 967k 触发，小窗口会按比例缩小预留。
 
-### Memory System
+### Memory 系统
 
 - 两道压缩：
   1. `ContextCompressor` 压缩 shortTermMemory
@@ -116,14 +116,14 @@ scheme 白名单(http/https) / 主机黑名单(localhost/loopback/link-local/sit
 - SubAgent IOException 返回 ERROR 类型
 - 所有子代理共享 ToolRegistry 和 MemoryManager
 
-### HITL System
+### HITL 系统
 
 - 危险工具：write_file(中) / execute_command(高) / create_project(中) / revert_turn(高)
 - 审批选项：y(批准) / a(全部放行) / n(拒绝) / s(跳过) / m(修改参数)
 - fail-safe：连续 5 次无效输入判为 REJECTED
 - 并发：requestApproval 整体 synchronized
 
-### HITL Enhancement (Policy Layer)
+### HITL 增强（策略层）
 
 - `PathGuard`：路径限定在项目根内（绝对路径外逃 / `..` 穿越 / 符号链接逃逸）
 - `CommandGuard`：fast-fail 黑名单（sudo/rm -rf/mkfs/dd/fork bomb/curl|sh 等）
@@ -131,21 +131,21 @@ scheme 白名单(http/https) / 主机黑名单(localhost/loopback/link-local/sit
 - `AuditLog`：JSONL 字段 timestamp/tool/args/outcome/reason/approver/durationMs
 - 拦截顺序：HitlToolRegistry → ToolRegistry → 策略层。用户无法批准策略拒绝的请求
 
-### Parallel Tool Execution
+### 并行工具执行
 
 - `executeTools()` 固定线程池并行，默认最多 4 个并发
 - 返回结果保持原始顺序
 - Agent/PlanExecuteAgent/SubAgent 三条路径都走 executeTools()
 
-### Web Capabilities
+### Web 能力
 
 - `web_search`：SearchProvider 接口，返回 SearchResult 列表
 - `web_fetch`：NetworkPolicy → WebFetcher → HtmlExtractor，SPA/防爬墙返回空正文 + 边界提示
-- 联网决策由模型通过原生 tool call 自主发起；Prompt 不包含 Freshness Policy，不强制 `web_search`。本地“当前项目/当前 README/当前文件/当前代码”仍作为代码库任务交给模型在工具 schema 中选择本地工具。
+- 联网决策由模型通过原生 tool call 自主发起；Prompt 不包含 Freshness Policy，不强制 `web_search`。本地"当前项目/当前 README/当前文件/当前代码"仍作为代码库任务交给模型在工具 schema 中选择本地工具。
 - StepSearch 优先级：当前模型 provider=`step` 且 model 以 `step-3.7-flash` 开头，并且自动/显式 `mcp__step_search__web_search` / `mcp__step_search__web_fetch` 已注册时，内置 `web_search` / `web_fetch` 会先代理到 StepSearch MCP；MCP 未就绪或返回不可用结果时回退原实现。
 - JS 渲染 fallback 到 Chrome DevTools MCP
 
-### MCP Protocol
+### MCP 协议
 
 - stdio + Streamable HTTP 双 transport
 - 工具注册为 `mcp__{server}__{tool}`
@@ -164,7 +164,7 @@ scheme 白名单(http/https) / 主机黑名单(localhost/loopback/link-local/sit
 - 敏感页面策略：改写型工具必须单步 HITL，不复用全部放行
 - shared 模式 close_page 只允许关闭 PaiCLI 创建的 tab
 
-### Skill System
+### Skill 系统
 
 - 三层加载：jar 内置 < 用户级 ~/.paicli/skills/ < 项目级 .paicli/skills/
 - frontmatter：name(必填) / description(必填,<=500) / version / author / tags
@@ -172,7 +172,7 @@ scheme 白名单(http/https) / 主机黑名单(localhost/loopback/link-local/sit
 - load_skill 工具把 SKILL.md 正文(5KB 截断)写入 SkillContextBuffer
 - buffer 一次性消费，最多 3 个 skill body
 
-### TUI (v16.1 Renderer Architecture)
+### TUI（v16.1 Renderer 架构）
 
 - 三个实现：InlineRenderer(默认) / LanternaRenderer / PlainRenderer
 - 环境变量：`PAICLI_RENDERER=inline|lanterna|plain`
@@ -190,19 +190,19 @@ scheme 白名单(http/https) / 主机黑名单(localhost/loopback/link-local/sit
 - 交互期输出优先走 `Renderer.stream()`；`Main`、`PlanExecuteAgent`、`Planner`、`AgentOrchestrator` 都可接收同一个 renderer 输出流，避免绕过 inline renderer 直接写 stdout
 - `CodeIndex` 通过 `ProgressListener` 上报索引开始 / 文件数量 / 进度 / 完成或失败，`/index` 绑定当前 renderer 输出流；内部异常细节写 logger
 
-### LSP Diagnostics (Phase 17)
+### LSP 诊断（Phase 17）
 
 - write_file 成功后对 Java 文件做 JavaParser 语法诊断
 - 诊断作为合成 user message 注入下一轮 LLM 请求
 - `PAICLI_LSP_ENABLED=false` 关闭
 
-### Git Side-History Snapshot (Phase 18)
+### Side-Git 快照（Phase 18）
 
 - side-git 在 ~/.paicli/snapshots/ 维护独立仓库（JGit，不依赖系统 git）
 - pre-turn 同步，post-turn 异步
 - revert_turn 纳入 HITL/AuditLog，恢复前先创建 pre-restore 快照
 
-### Prompt Layering (Phase 19)
+### Prompt 分层（Phase 19）
 
 - 组装顺序：base → personality → mode → approval → runtime_context → project_context → skills → context_mgmt → handoff
 - runtime_context 每轮注入当前日期和系统时区，供相对日期理解使用
@@ -210,13 +210,13 @@ scheme 白名单(http/https) / 主机黑名单(localhost/loopback/link-local/sit
 - 覆盖优先级：jar 内置 < 用户级 ~/.paicli/prompts/ < 项目级 .paicli/prompts/
 - 必要校验：base.md 和最终 prompt 必须包含 `## Language`
 
-### Async Tasks + Runtime API (Phase 20)
+### 异步任务 + Runtime API（Phase 20）
 
 - DurableTaskManager(SQLite) / CLI: /task, /task list, /task add, /task cancel, /task log
 - Runtime API: `serve --http --port 8080`，仅 127.0.0.1，需 API Key
 - 端点：POST /v1/threads / POST /v1/threads/{id}/turns / GET /v1/threads/{id}/events
 
-### Image Input (Phase 21)
+### 图片输入（Phase 21）
 
 - ContentPart 支持图片 block（base64 + mimeType）
 - ImageProcessor：铺白底/缩放 2000x2000/压缩 5MB
@@ -226,7 +226,7 @@ scheme 白名单(http/https) / 主机黑名单(localhost/loopback/link-local/sit
 
 ---
 
-## Core File Descriptions
+## 核心文件说明
 
 ### Main.java
 CLI 入口 / Banner / .env 读取 / 日志初始化 / 模式切换 / JLine raw mode
@@ -252,13 +252,14 @@ DAG 拓扑排序 / 可执行任务判定 / 进度可视化
 ### ToolRegistry.java
 11 个核心内置工具 + MCP 动态工具 / executeTools() 并行入口 / ToolInvocation / ToolExecutionResult。代码理解默认路径是 `glob_files` / `grep_code` / `read_file` 现用现查，`grep_code` 优先走 ripgrep 并按 `max_results` / `head_limit` / `max_chars` 渐进返回，`search_code` 保留为 RAG 语义辅助。确定性搜索链路的回归样例见 `docs/code-search-golden-set.md`。
 
-### MCP Package
+### MCP 包
 McpServerManager / McpClient / JsonRpcClient / StdioTransport / StreamableHttpTransport / McpSchemaSanitizer / resources/ / mention/ / notifications/
 
-### TUI Package
+### TUI 包
 TuiBootstrap / LanternaWindow / TuiSessionController / pane/ / hitl/ / history/ / highlight/
 
-### LLM Clients
+### LLM 客户端
+
 - GLMClient：glm-5.1，glm-5v 开头切多模态接口
 - DeepSeekClient：deepseek-v4-flash，thinking + tool calls 带回 reasoning_content
 - StepClient：step-3.5-flash，可通过 STEP_BASE_URL 切通道
@@ -268,7 +269,7 @@ TuiBootstrap / LanternaWindow / TuiSessionController / pane/ / hitl/ / history/ 
 
 ---
 
-## .env.example Reference
+## .env.example 参考
 
 ```bash
 GLM_API_KEY=your_api_key_here
@@ -309,7 +310,7 @@ EMBEDDING_BASE_URL=http://localhost:11434
 
 ---
 
-## Test Coverage Summary
+## 测试覆盖汇总
 
 测试覆盖偏向：解析、计划结构、RAG 核心、Multi-Agent 编排、HITL 策略、策略层拦截、MCP 协议、资源输入层、长上下文策略与 Skill 加载。
 
