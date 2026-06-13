@@ -65,6 +65,7 @@ import org.jline.reader.EndOfFileException;
 import org.jline.reader.History;
 import org.jline.reader.UserInterruptException;
 import org.jline.reader.Reference;
+import org.jline.reader.Widget;
 import org.jline.utils.NonBlockingReader;
 import org.jline.utils.AttributedString;
 import org.jline.widget.AutosuggestionWidgets;
@@ -1726,10 +1727,30 @@ public class Main {
         if (lineReader == null) {
             return;
         }
+
+        // `/` 键：写入字符后立即触发补全菜单
         lineReader.getWidgets().put("paicli-slash-command-hint", () -> {
             lineReader.getBuffer().write("/");
+            lineReader.callWidget(LineReader.COMPLETE_WORD);
             return true;
         });
+
+        // 拦截 self-insert：buffer 以 `/` 开头时，每次插入字符后刷新补全菜单
+        // BRACKETED_PASTE 已开启，粘贴走独立 widget，不会触发此逻辑
+        Widget originalSelfInsert = lineReader.getWidgets().get(LineReader.SELF_INSERT);
+        lineReader.getWidgets().put(LineReader.SELF_INSERT, () -> {
+            boolean slashActive = lineReader.getBuffer().toString().startsWith("/");
+            if (originalSelfInsert != null) {
+                originalSelfInsert.apply();
+            } else {
+                lineReader.getBuffer().write(lineReader.getLastBinding());
+            }
+            if (slashActive || lineReader.getBuffer().toString().startsWith("/")) {
+                lineReader.callWidget(LineReader.COMPLETE_WORD);
+            }
+            return true;
+        });
+
         Reference slashHint = new Reference("paicli-slash-command-hint");
         bindSlashWidget(lineReader, LineReader.MAIN, slashHint);
         bindSlashWidget(lineReader, LineReader.EMACS, slashHint);
