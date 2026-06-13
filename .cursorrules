@@ -1,0 +1,27 @@
+# Agent 协作规则（本项目）
+
+## 禁止主动构建 / 编译 / 测试
+
+用户派任务时，**不要主动**执行编译、构建、打包、安装依赖或测试。改完代码或文档后直接交付，不要顺手跑构建。
+
+### 禁止主动执行（除非用户明确要求）
+
+- `mvn clean` / `mvn package` / `mvn compile` / `mvn install`
+- `mvn test`（含 `-Pquick`、`-Pphase16-smoke` 等）
+- `gradle build` / `./gradlew`
+- `npm install` / `npm run build` / `pnpm build` / `yarn build`
+- `java -jar ...` 启动 CLI / Runtime API / Demo
+- Docker build / docker compose up
+- 以「验证改动」「确认能跑」为由自行触发上述命令
+
+### 只有这些情况才可以执行
+
+- 用户明确说：编译、构建、打包、跑测试、启动服务、验证是否通过
+- 用户要求排查构建失败，且必须复现错误才能定位
+- 写文档时给出命令示例（**不自行执行**）
+
+### 默认完成方式
+
+1. 完成任务 → 说明改了什么
+2. 需要验证 → 口头给出命令，等用户决定
+3. 不确定 → 先问用户，不要默认 `mvn package`
