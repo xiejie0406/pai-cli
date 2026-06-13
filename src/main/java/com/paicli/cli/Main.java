@@ -237,7 +237,11 @@ public class Main {
         try {
             terminal0 = TerminalBuilder.builder().system(true).build();
         } catch (Exception e) {
-            terminal0 = TerminalBuilder.builder().system(true).dumb(true).build();
+            try {
+                terminal0 = TerminalBuilder.builder().system(true).dumb(true).build();
+            } catch (IOException ioe) {
+                throw new RuntimeException("无法创建终端", ioe);
+            }
         }
         try (Terminal terminal = terminal0) {
             refreshTerminalColumns(terminal);
