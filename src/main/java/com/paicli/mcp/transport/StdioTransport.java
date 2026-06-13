@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
@@ -13,6 +14,7 @@ import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
@@ -31,7 +33,7 @@ public class StdioTransport implements McpTransport {
 
     public StdioTransport(String command, List<String> args, Map<String, String> env, Path workingDir) throws IOException {
         List<String> commandLine = new ArrayList<>();
-        commandLine.add(command);
+        commandLine.add(resolveExecutable(command));
         if (args != null) {
             commandLine.addAll(args);
         }
@@ -46,6 +48,58 @@ public class StdioTransport implements McpTransport {
         this.stdin = new BufferedWriter(new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8));
         startStdoutReader();
         startStderrReader();
+    }
+
+    /**
+     * Windows 下把无扩展名的命令（如 npx / npm / uvx）解析成 PATH 里真实可执行文件的绝对路径。
+     *
+     * <p>Java 的 {@link ProcessBuilder} 在 Windows 上直接调 {@code CreateProcess}，
+     * 不会像 cmd / PowerShell 那样按 {@code PATHEXT} 自动补 {@code .cmd}/{@code .bat} 后缀，
+     * 也不会执行无后缀的 shell 脚本。于是 {@code "command": "npx"} 会因为只匹配 {@code npx}/{@code npx.exe}
+     * 而抛 {@code CreateProcess error=2}。这里遍历 PATH + PATHEXT 找到真实文件后交回绝对路径。
+     *
+     * <p>非 Windows 平台、绝对路径、已带扩展名、或找不到匹配时一律原样返回，让 ProcessBuilder 维持原有行为。
+     */
+    static String resolveExecutable(String command) {
+        if (command == null || command.isBlank()) {
+            return command;
+        }
+        boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+        if (!windows) {
+            return command;
+        }
+        // 已带路径分隔符或扩展名的，交给 ProcessBuilder 原样处理
+        if (command.indexOf('/') >= 0 || command.indexOf('\\') >= 0 || command.indexOf('.') >= 0) {
+            return command;
+        }
+        String pathEnv = System.getenv("PATH");
+        if (pathEnv == null || pathEnv.isBlank()) {
+            return command;
+        }
+        String pathExt = System.getenv("PATHEXT");
+        List<String> exts = new ArrayList<>();
+        if (pathExt != null && !pathExt.isBlank()) {
+            for (String ext : pathExt.split(";")) {
+                if (!ext.isBlank()) {
+                    exts.add(ext.startsWith(".") ? ext : "." + ext);
+                }
+            }
+        }
+        if (exts.isEmpty()) {
+            exts = List.of(".COM", ".EXE", ".BAT", ".CMD");
+        }
+        for (String dir : pathEnv.split(File.pathSeparator)) {
+            if (dir.isBlank()) {
+                continue;
+            }
+            for (String ext : exts) {
+                File candidate = new File(dir, command + ext);
+                if (candidate.isFile()) {
+                    return candidate.getAbsolutePath();
+                }
+            }
+        }
+        return command;
     }
 
     @Override
