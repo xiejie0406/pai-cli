@@ -972,6 +972,12 @@ public class Main {
             cmd.add("--enable-native-access=ALL-UNNAMED");
             // 保留原 JVM 参数（-Xmx、-D... 等），不含 -cp/-jar/主类/程序参数
             cmd.addAll(java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments());
+            // 强制 stdout/stderr 用 UTF-8。Windows 中文系统默认按系统代码页（GBK）编码输出，
+            // GBK 无法表示二维码用的半块字符 ▀（U+2580），会被替换成 ?。放在原 JVM 参数之后，
+            // 同名 -D 以命令行靠后者为准，确保覆盖。
+            cmd.add("-Dstdout.encoding=UTF-8");
+            cmd.add("-Dstderr.encoding=UTF-8");
+            cmd.add("-Dfile.encoding=UTF-8");
             cmd.add("-cp");
             cmd.add(System.getProperty("java.class.path"));
             cmd.add(Main.class.getName());
