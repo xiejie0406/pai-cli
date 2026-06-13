@@ -1729,33 +1729,12 @@ public class Main {
             return;
         }
 
-        // 注入 Tab 的辅助方法：widget 执行期间不能递归调用 callWidget（会死锁），
-        // 改用 runMacro("\t") 把 Tab 推入输入队列，widget 返回后 JLine 自然触发补全。
-        Runnable triggerComplete = () -> {
-            if (lineReader instanceof LineReaderImpl impl) {
-                impl.runMacro("\t");
-            }
-        };
-
         // `/` 键：写入字符后注入 Tab 触发补全菜单
+        // runMacro("\t") 把 Tab 推入输入队列，widget 返回后 JLine 自然触发补全，不会死锁
         lineReader.getWidgets().put("paicli-slash-command-hint", () -> {
             lineReader.getBuffer().write("/");
-            triggerComplete.run();
-            return true;
-        });
-
-        // 拦截 self-insert：buffer 以 `/` 开头时，每次插入字符后刷新补全菜单
-        // BRACKETED_PASTE 已开启，粘贴走独立 widget，不经过此路径
-        Widget originalSelfInsert = lineReader.getWidgets().get(LineReader.SELF_INSERT);
-        lineReader.getWidgets().put(LineReader.SELF_INSERT, () -> {
-            boolean slashActive = lineReader.getBuffer().toString().startsWith("/");
-            if (originalSelfInsert != null) {
-                originalSelfInsert.apply();
-            } else {
-                lineReader.getBuffer().write(lineReader.getLastBinding());
-            }
-            if (slashActive || lineReader.getBuffer().toString().startsWith("/")) {
-                triggerComplete.run();
+            if (lineReader instanceof LineReaderImpl impl) {
+                impl.runMacro("\t");
             }
             return true;
         });
