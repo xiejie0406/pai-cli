@@ -94,6 +94,34 @@ java -jar target/paicli-1.0-SNAPSHOT.jar
 
 启动成功后出现 π 主题 Banner 和 `* ` 输入提示符，可直接输入任务或斜杠命令（如 `/plan`、`/model`、`/mcp`）。
 
+**Windows 上 `java` 不在 PATH 时**
+
+如果 `java -version` 报"找不到 java"，但 `mvn clean package` 能跑通，说明 JDK 已装只是没加到 PATH。先查 JDK 路径：
+
+```powershell
+where javac
+# 或：mvn -version
+# 输出里 "runtime: ..." 那行就是 JDK 根目录
+```
+
+拿到 JDK 路径后，先 `cd` 到项目根让 jar 能读到 `.env`，再调 `java.exe`：
+
+```powershell
+cd /d D:\2025Ai\26-05-23\paicli-main && "C:\Users\admin\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.10.7-hotspot\bin\java.exe" -jar target/paicli-1.0-SNAPSHOT.jar
+```
+
+> 把 `C:\Users\admin\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.10.7-hotspot` 替换为你自己机器的 JDK 根目录。
+
+**永久解决**：把 JDK 的 `bin` 加到 PATH，之后直接 `java -jar ...` 即可：
+
+```powershell
+# 当前会话生效
+set PATH=%PATH%;C:\Users\admin\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.10.7-hotspot\bin
+
+# 永久生效（新开窗口才生效）
+setx PATH "%PATH%;C:\Users\admin\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.10.7-hotspot\bin"
+```
+
 **替代启动（开发调试）**
 
 ```powershell
