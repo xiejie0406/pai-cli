@@ -149,6 +149,11 @@ public final class WechatCommandMain {
     }
 
     private static int daemonStart() throws IOException {
+        if (isDaemonAlive()) {
+            String pid = Files.readString(WechatPaths.pidFile()).trim();
+            System.out.println("微信 daemon 已在运行 (PID: " + pid + ")，跳过重复启动。");
+            return 0;
+        }
         Files.createDirectories(WechatPaths.logsDir());
         Path stdout = WechatPaths.logsDir().resolve("stdout.log");
         Path stderr = WechatPaths.logsDir().resolve("stderr.log");
@@ -168,6 +173,50 @@ public final class WechatCommandMain {
         System.out.println("日志: " + stdout);
         return 0;
     }
+
+    /** pid 文件存在且对应进程存活。 */
+    static boolean isDaemonAlive() {
+        Path pidFile = WechatPaths.pidFile();
+        if (!Files.exists(pidFile)) {
+            return false;
+        }
+        try {
+            long pid = Long.parseLong(Files.readString(pidFile).trim());
+            return ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false);
+        } catch (NumberFormatException | IOException e) {
+            return false;
+        }
+    }
+
+    /**
+     * autostart：当环境变量 PAICLI_WECHAT_AUTOSTART=true 且已绑定账号时，
+     * 确保后台 daemon 在运行。已在运行则跳过。供主程序启动时调用，静默失败不影响主流程。
+     */
+    public static void autostartIfEnabled() {
+        if (!isAutostartEnabled()) {
+            return;
+        }
+        if (WechatAccountStore.createDefault().loadLatest().isEmpty()) {
+            return;  // 还没扫码绑定，无账号可启动
+        }
+        if (isDaemonAlive()) {
+            return;
+        }
+        try {
+            daemonStart();
+        } catch (Exception e) {
+            System.err.println("微信 daemon 自动启动失败: " + e.getMessage());
+        }
+    }
+
+    private static boolean isAutostartEnabled() {
+        String value = System.getProperty("paicli.wechat.autostart");
+        if (value == null || value.isBlank()) {
+            value = System.getenv("PAICLI_WECHAT_AUTOSTART");
+        }
+        return value != null && value.trim().equalsIgnoreCase("true");
+    }
+
 
     private static int daemonStop() throws IOException {
         Path pidFile = WechatPaths.pidFile();

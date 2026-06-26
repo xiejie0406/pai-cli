@@ -45,6 +45,22 @@ public class WechatMessageLoop {
         if (account == null) {
             throw new IllegalStateException("未找到微信账号，请先执行 paicli wechat setup");
         }
+        WechatChannelLock channelLock = WechatChannelLock.tryAcquire();
+        if (channelLock == null) {
+            String msg = "微信通道已在另一个进程运行（一个微信号同一时间只能由一个 CLI 收消息）。"
+                    + "若要在本进程接管，请先停止已有通道：paicli wechat daemon stop";
+            log.warn(msg);
+            if (localRenderer != null) {
+                localRenderer.stream().println(msg);
+            }
+            return;
+        }
+        try (channelLock) {
+            runLocked();
+        }
+    }
+
+    private void runLocked() {
         try {
             client.notifyStart(account);
         } catch (Exception e) {
