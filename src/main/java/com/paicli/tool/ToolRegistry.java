@@ -1394,7 +1394,9 @@ public class ToolRegistry {
 
         Process process = null;
         try {
-            ProcessBuilder pb = new ProcessBuilder("bash", "-c", normalized);
+            ProcessBuilder pb = System.getProperty("os.name", "").toLowerCase().contains("win")
+                    ? new ProcessBuilder("cmd.exe", "/c", normalized)
+                    : new ProcessBuilder("bash", "-c", normalized);
             pb.directory(new File(projectPath));
             pb.redirectErrorStream(true);
             process = pb.start();
