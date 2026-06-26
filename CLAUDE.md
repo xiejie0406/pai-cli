@@ -89,10 +89,20 @@
 
 - **不主动执行** `mvn`、`java -jar` 等构建/启动命令。
 - 完成改动后口头告知命令，由用户决定是否执行。
-- 后端项目由用户在 IDEA 中自行启动。
-- 仅当用户**明确要求**「编译」「构建」「跑测试」「启动服务」时才执行对应命令。
+- 仅当用户**明确要求**「编译」「构建」「跑测试」「启动服务」「启动」时才执行对应命令。
+- 用户明确说**「启动」**时，必须执行，且用 `cmd /k` 新开一个 CMD 窗口来运行，不在当前 shell 里阻塞。
 
-**禁止主动执行的命令：**
+**启动命令格式（新开 CMD 窗口）：**
+```bash
+# 编译
+Start-Process cmd -ArgumentList '/k', 'mvn clean package -DskipTests'
+# 启动主程序
+Start-Process cmd -ArgumentList '/k', 'java -jar target/paicli-1.0-SNAPSHOT.jar'
+# 启动 Demo 后端（在 demo/ 目录）
+Start-Process cmd -ArgumentList '/k', 'mvn spring-boot:run'
+```
+
+**不主动执行的命令（用户未明确要求时禁止）：**
 ```bash
 mvn clean / mvn package / mvn compile / mvn install
 mvn test（含 -Pquick、-Pphase16-smoke、-Dtest=... 等）
