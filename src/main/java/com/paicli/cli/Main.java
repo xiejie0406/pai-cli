@@ -386,6 +386,8 @@ public class Main {
             Runtime.getRuntime().addShutdownHook(new Thread(taskManager::close, "paicli-task-shutdown"));
             WechatRuntimeController wechatRuntime = new WechatRuntimeController(renderer);
             Runtime.getRuntime().addShutdownHook(new Thread(wechatRuntime::stop, "paicli-wechat-shutdown"));
+            // PAICLI_WECHAT_AUTOSTART=true 且已绑定账号时，自动拉起常驻 daemon（独立进程，不占用本 REPL 终端）
+            com.paicli.wechat.WechatCommandMain.autostartIfEnabled();
             renderer.updateStatus(statusInfo(reactAgent, mcpServerManager, skillRegistry, "idle"));
             StartupScreenInfo startupScreenInfo = startupScreenInfo(llmClient, mcpServerManager, skillRegistry, startupNote);
             if (renderer instanceof InlineRenderer inline) {
