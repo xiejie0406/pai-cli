@@ -36,4 +36,8 @@ public final class WechatPaths {
     public static Path pidFile() {
         return root().resolve("paicli-wechat.pid");
     }
+
+    public static Path lockFile() {
+        return root().resolve("channel.lock");
+    }
 }
