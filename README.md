@@ -231,6 +231,8 @@ v16.1 抽出 `Renderer` 接口 + 三个实现：
 - 新增进程级入口：`paicli wechat setup`、`paicli wechat start`、`paicli wechat status`、`paicli wechat daemon start|stop|restart|status|logs`
 - 新增交互式入口：在 PaiCLI 主界面输入 `/wechat` 可扫码绑定并在当前进程后台启动微信通道；`/wechat setup` 重新扫码绑定，`/wechat status` 查看状态，`/wechat stop` 停止通道
 - 默认不开启微信通道；用户必须主动执行 `setup` 并扫码确认完成绑定
+- 单实例独占：同一微信号同一时间只能由一个进程收消息，收消息前抢 `~/.paicli/wechat/channel.lock` 文件锁，抢不到的进程直接放弃并提示，避免多窗口抢消息
+- 自动启动：设 `PAICLI_WECHAT_AUTOSTART=true` 后，已绑定账号时 PaiCLI 主程序启动会自动拉起常驻 daemon（独立进程，不占用 REPL 终端，已在运行则跳过），无需每次手动敲 `/wechat`；停止用 `paicli wechat daemon stop`
 - 支持在 Warp / iTerm2 / WezTerm 等兼容终端内直接显示 260px PNG 二维码；不支持终端图片协议时回退为字符二维码和链接
 - 微信侧使用 iLink `getupdates` 长轮询收消息、`sendmessage` 分片回消息，不依赖 SSE；这是独立通道，不是 Skill，也不是 Runtime API
 - 运行时只接受绑定用户私聊；普通消息单并发排队，`/help`、`/status`、`/pause`、`/resume`、`/stop` 走队列外控制路径

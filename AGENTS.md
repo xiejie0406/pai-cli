@@ -133,6 +133,8 @@ src/main/java/com/paicli/
 - PathGuard 强制路径限定在项目根内
 - CommandGuard 是辅助黑名单，不是主防线
 - 微信 iLink 通道没有人工审批面板，必须走非交互式默认拒绝策略：只读工具默认允许，`execute_command` 必须精确命中命令白名单，`mcp__*` 必须命中 MCP 白名单，`revert_turn` 和浏览器会话切换默认拒绝，文件写入仍由 PathGuard 限定在绑定 workspace 内。命令白名单与 MCP 白名单在 `wechat setup`（或 `/wechat setup`）扫码绑定后交互输入，持久化到账号文件 `~/.paicli/wechat/accounts/latest.json`；留空表示全部拒绝。
+- 微信通道单实例：同一微信号同一时间只能由一个进程收消息。收消息前必须抢 `~/.paicli/wechat/channel.lock` 文件锁（`WechatChannelLock`），抢不到直接放弃 long-poll 并提示——避免多进程用同一 token 并发 getupdates 抢消息。`/wechat`（进程内）与 `wechat start`（daemon）共用这把锁。
+- 微信通道 autostart：环境变量 `PAICLI_WECHAT_AUTOSTART=true`（或系统属性 `paicli.wechat.autostart`）且已绑定账号时，PaiCLI 主程序启动会自动拉起常驻 daemon（独立进程，不占用 REPL 终端，已在运行则跳过）。daemon 常驻，停止用 `paicli wechat daemon stop`。
 
 ### Plan 审阅交互
 
