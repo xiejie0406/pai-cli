@@ -33,7 +33,9 @@ public class RuntimeApiServer implements AutoCloseable {
         this.store = store;
         this.runner = runner;
         this.apiKey = apiKey;
-        this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
+        // 允许外部访问（服务器部署），可通过 -Dpaicli.runtime.api.bind=127.0.0.1 限制本地
+        String bindAddr = System.getProperty("paicli.runtime.api.bind", "0.0.0.0");
+        this.server = HttpServer.create(new InetSocketAddress(bindAddr, port), 0);
         this.server.createContext("/v1/threads", this::handleThreads);
         this.server.setExecutor(executor);
     }
