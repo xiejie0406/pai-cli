@@ -164,7 +164,16 @@ public class RuntimeApiServer implements AutoCloseable {
         return sb.toString();
     }
 
+    /** 添加 CORS 头，允许浏览器跨域直连 */
+    private static void addCorsHeaders(HttpExchange exchange) {
+        exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
+        exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+        exchange.getResponseHeaders().set("Access-Control-Allow-Headers",
+                "Content-Type, Authorization, X-PaiCLI-API-Key");
+    }
+
     private static void writeJson(HttpExchange exchange, int status, String body) throws IOException {
+        addCorsHeaders(exchange);
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
         exchange.sendResponseHeaders(status, bytes.length);
