@@ -212,6 +212,26 @@ v16.1 抽出 `Renderer` 接口 + 三个实现：
 - Runtime API 强制要求 `PAICLI_RUNTIME_API_KEY` 或 `-Dpaicli.runtime.api.key`
 - 详细文档见 `docs/phase-20-runtime-api.md`
 
+#### React Web 控制台（MVP）
+
+仓库中的 `frontend/` 是 Runtime API 的本地 Web 控制台 MVP，技术栈为 React + TypeScript + Vite。它只调用 PaiCLI Runtime API，不直接访问 LLM Provider、不直接读写本地文件、不绕过后端权限策略。
+
+手动验收时先启动 Runtime API：
+
+```bash
+PAICLI_RUNTIME_API_KEY=test java -jar target/paicli-1.0-SNAPSHOT.jar serve --http --port 8080
+```
+
+再启动前端开发服务：
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+默认访问 `http://localhost:3000`。如果 3000 已被占用，可执行 `npm run dev -- --port 3001` 并访问 `http://localhost:3001`。开发模式下前端使用 Vite proxy 将 `/v1` 转发到 `http://localhost:8080`，连接页的 Runtime API URL 可留空，只填写 Runtime API Key。手测清单见 `docs/frontend-react-mvp-manual-test.md`。
+
 ### 第二十一期：图片复制粘贴输入（MVP）
 
 - `LlmClient.Message` 支持 `ContentPart`，包括 `text`、`image_base64`、`image_url`

@@ -17,7 +17,7 @@ import java.util.concurrent.Executors;
 public class RuntimeApiServer implements AutoCloseable {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private final RuntimeThreadStore store;
-    private final TaskRunner runner;
+    private final RuntimeTurnRunner runner;
     private final String apiKey;
     private final HttpServer server;
     private final ExecutorService executor = Executors.newCachedThreadPool(r -> {
@@ -27,6 +27,10 @@ public class RuntimeApiServer implements AutoCloseable {
     });
 
     public RuntimeApiServer(RuntimeThreadStore store, TaskRunner runner, int port, String apiKey) throws IOException {
+        this(store, (threadId, turnId, input) -> runner.run(input), port, apiKey);
+    }
+
+    public RuntimeApiServer(RuntimeThreadStore store, RuntimeTurnRunner runner, int port, String apiKey) throws IOException {
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalArgumentException("Runtime API 需要配置 PAICLI_RUNTIME_API_KEY 或 -Dpaicli.runtime.api.key");
         }
@@ -103,15 +107,22 @@ public class RuntimeApiServer implements AutoCloseable {
 
     private void runTurn(String threadId, String turnId, String input) {
         try {
-            String result = runner.run(input);
-            store.appendEvent(threadId, "message.delta",
-                    "{\"turn_id\":\"" + turnId + "\",\"content\":\"" + escape(result) + "\"}");
+            String result = runner.run(threadId, turnId, input);
+            if (result != null && !result.isBlank()) {
+                store.appendEvent(threadId, "message.delta",
+                        "{\"turn_id\":\"" + turnId + "\",\"content\":\"" + escape(result) + "\"}");
+            }
             store.appendEvent(threadId, "turn.completed",
                     "{\"turn_id\":\"" + turnId + "\",\"status\":\"completed\"}");
         } catch (Exception e) {
             store.appendEvent(threadId, "turn.failed",
                     "{\"turn_id\":\"" + turnId + "\",\"error\":\"" + escape(e.getMessage()) + "\"}");
         }
+    }
+
+    @FunctionalInterface
+    public interface RuntimeTurnRunner {
+        String run(String threadId, String turnId, String input) throws Exception;
     }
 
     private void handleEvents(HttpExchange exchange, String threadId) throws IOException {

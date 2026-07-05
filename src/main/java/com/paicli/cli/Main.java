@@ -13,6 +13,8 @@ import com.paicli.config.PaiCliConfig;
 import com.paicli.hitl.HitlHandler;
 import com.paicli.hitl.HitlToolRegistry;
 import com.paicli.hitl.NonInteractiveHitlHandler;
+import com.paicli.hitl.ApprovalRequest;
+import com.paicli.hitl.ApprovalResult;
 import com.paicli.hitl.SwitchableHitlHandler;
 import com.paicli.hitl.RendererHitlHandler;
 import com.paicli.hitl.TerminalHitlHandler;
@@ -77,6 +79,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -1065,7 +1068,7 @@ public class Main {
             RuntimeThreadStore store = new RuntimeThreadStore(RuntimeThreadStore.defaultDbPath());
             RuntimeApiServer server = new RuntimeApiServer(
                     store,
-                    prompt -> runHeadlessTask(prompt, client),
+                    (threadId, turnId, prompt) -> runRuntimeApiTask(prompt, client, store, threadId, turnId),
                     port,
                     RuntimeApiServer.configuredApiKey());
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -1104,7 +1107,105 @@ public class Main {
         ToolRegistry registry = new ToolRegistry();
         registry.setProjectPath(Path.of(".").toAbsolutePath().normalize().toString());
         Agent agent = new Agent(llmClient, registry);
+        agent.setReturnFinalResponseWhenStreamed(true);
         return agent.run(prompt);
+    }
+
+    private static String runRuntimeApiTask(String prompt,
+                                            LlmClient llmClient,
+                                            RuntimeThreadStore store,
+                                            String threadId,
+                                            String turnId) {
+        ToolRegistry registry = new ToolRegistry();
+        registry.setProjectPath(Path.of(".").toAbsolutePath().normalize().toString());
+        Agent agent = new Agent(llmClient, registry);
+        RuntimeApiRenderer renderer = new RuntimeApiRenderer(store, threadId, turnId);
+        agent.setRenderer(renderer);
+        String result = agent.run(prompt);
+        return renderer.hasStreamedContent() ? "" : result;
+    }
+
+    private static final class RuntimeApiRenderer implements Renderer {
+        private final RuntimeThreadStore store;
+        private final String threadId;
+        private final String turnId;
+        private final PrintStream sink = new PrintStream(OutputStream.nullOutputStream(), true);
+        private boolean streamedContent;
+
+        private RuntimeApiRenderer(RuntimeThreadStore store, String threadId, String turnId) {
+            this.store = store;
+            this.threadId = threadId;
+            this.turnId = turnId;
+        }
+
+        private boolean hasStreamedContent() {
+            return streamedContent;
+        }
+
+        @Override
+        public void start() {
+        }
+
+        @Override
+        public boolean rendersReasoning() {
+            return false;
+        }
+
+        @Override
+        public void appendAssistantContentDelta(String delta) {
+            if (delta == null || delta.isEmpty()) {
+                return;
+            }
+            streamedContent = true;
+            store.appendEvent(threadId, "message.delta",
+                    "{\"turn_id\":\"" + escapeRuntimeJson(turnId) + "\",\"content\":\"" + escapeRuntimeJson(delta) + "\"}");
+        }
+
+        @Override
+        public void finishAssistantContent() {
+        }
+
+        @Override
+        public void close() {
+            sink.close();
+        }
+
+        @Override
+        public PrintStream stream() {
+            return sink;
+        }
+
+        @Override
+        public void appendToolCalls(List<LlmClient.ToolCall> toolCalls) {
+        }
+
+        @Override
+        public void appendDiff(String filePath, String before, String after) {
+        }
+
+        @Override
+        public void updateStatus(StatusInfo status) {
+        }
+
+        @Override
+        public ApprovalResult promptApproval(ApprovalRequest request) {
+            return ApprovalResult.reject("Runtime API does not support interactive approval");
+        }
+
+        @Override
+        public int openPalette(String title, List<String> items) {
+            return -1;
+        }
+    }
+
+    private static String escapeRuntimeJson(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\r", "\\r")
+                .replace("\n", "\\n");
     }
 
     private static DurableTaskManager openTaskManager(AtomicReference<LlmClient> llmClientRef) {
