@@ -22,3 +22,9 @@ target/
 Thumbs.db
 /reports
 temp_articles.json
+
+# Frontend dependencies
+frontend/node_modules/
+
+# Local browser automation artifacts
+.playwright-mcp/

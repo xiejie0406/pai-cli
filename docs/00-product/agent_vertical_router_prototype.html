@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vertical Agent Router Prototype</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-solid: #ffffff;
+      --text: #101828;
+      --muted: #667085;
+      --line: rgba(16, 24, 40, 0.1);
+      --primary: #5b5ff0;
+      --primary-dark: #3c40b8;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --chip: #eef2ff;
+      --shadow: 0 18px 50px rgba(16, 24, 40, 0.12);
+      --radius: 22px;
+      --radius-sm: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 8% 8%, rgba(91, 95, 240, 0.16), transparent 32%),
+        radial-gradient(circle at 86% 12%, rgba(16, 185, 129, 0.14), transparent 30%),
+        linear-gradient(135deg, #f8fbff 0%, var(--bg) 45%, #eef2ff 100%);
+    }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      width: min(1500px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 22px 0 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.74);
+      box-shadow: 0 10px 30px rgba(16, 24, 40, 0.08);
+      backdrop-filter: blur(18px);
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 240px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      color: #fff;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--primary), #111827);
+      box-shadow: 0 12px 28px rgba(91, 95, 240, 0.28);
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      line-height: 1.1;
+      margin: 0;
+      letter-spacing: -0.03em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .pill strong { color: var(--primary-dark); }
+
+    .hero {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.75fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .hero-card {
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(255,255,255,0.7));
+      box-shadow: var(--shadow);
+      padding: 28px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 999px;
+      right: -80px;
+      top: -90px;
+      background: radial-gradient(circle, rgba(91, 95, 240, 0.2), transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary-dark);
+      background: var(--chip);
+      border: 1px solid rgba(91, 95, 240, 0.16);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 56px);
+      line-height: 1.02;
+      letter-spacing: -0.06em;
+      max-width: 940px;
+    }
+
+    .hero h2 span {
+      background: linear-gradient(135deg, var(--primary), #0f766e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+      max-width: 900px;
+      margin: 16px 0 0;
+    }
+
+    .query-box {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 8px;
+      background: rgba(16, 24, 40, 0.04);
+      border: 1px solid rgba(16, 24, 40, 0.08);
+      border-radius: 20px;
+    }
+
+    .query-box input {
+      border: 0;
+      outline: 0;
+      background: transparent;
+      padding: 12px 14px;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 15px;
+      padding: 12px 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      box-shadow: 0 12px 24px rgba(91, 95, 240, 0.28);
+    }
+
+    .btn-ghost {
+      color: var(--text);
+      background: rgba(255,255,255,0.8);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .stats-card {
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      background: rgba(17, 24, 39, 0.94);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stats-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      background:
+        radial-gradient(circle at 78% 16%, rgba(16, 185, 129, 0.32), transparent 32%),
+        radial-gradient(circle at 10% 84%, rgba(91, 95, 240, 0.34), transparent 34%);
+      pointer-events: none;
+    }
+
+    .stats-card > * { position: relative; }
+
+    .stats-card h3 {
+      margin: 0 0 12px;
+      letter-spacing: -0.04em;
+      font-size: 22px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .mini-stat {
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.08);
+      min-height: 84px;
+    }
+
+    .mini-stat b {
+      display: block;
+      font-size: 26px;
+      letter-spacing: -0.04em;
+    }
+
+    .mini-stat span {
+      color: rgba(255,255,255,0.72);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr) 390px;
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 10px 32px rgba(16, 24, 40, 0.08);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title h3 {
+      margin: 0;
+      letter-spacing: -0.035em;
+      font-size: 17px;
+    }
+
+    .panel-title p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .search {
+      margin: 14px 14px 0;
+      position: relative;
+    }
+
+    .search input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 11px 12px 11px 36px;
+      outline: none;
+      background: rgba(255,255,255,0.7);
+      color: var(--text);
+    }
+
+    .search::before {
+      content: "⌕";
+      position: absolute;
+      left: 14px;
+      top: 8px;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .module-list {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      max-height: calc(100vh - 300px);
+      overflow: auto;
+    }
+
+    .module-card {
+      border: 1px solid rgba(16, 24, 40, 0.09);
+      background: rgba(255,255,255,0.68);
+      border-radius: 18px;
+      padding: 13px;
+      text-align: left;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      color: var(--text);
+    }
+
+    .module-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(16, 24, 40, 0.1);
+      border-color: rgba(91, 95, 240, 0.35);
+    }
+
+    .module-card.active {
+      background: linear-gradient(135deg, rgba(91,95,240,0.1), rgba(255,255,255,0.86));
+      border-color: rgba(91, 95, 240, 0.45);
+      box-shadow: 0 12px 30px rgba(91, 95, 240, 0.15);
+    }
+
+    .module-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .module-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 15px;
+      background: rgba(91,95,240,0.1);
+      font-size: 21px;
+    }
+
+    .module-card h4 {
+      margin: 1px 0 5px;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .module-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .module-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      padding: 5px 8px;
+      background: rgba(16,24,40,0.05);
+      color: #475467;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .main-panel {
+      display: grid;
+      gap: 18px;
+    }
+
+    .section {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 10px 32px rgba(16, 24, 40, 0.08);
+      backdrop-filter: blur(18px);
+      padding: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .section h3 {
+      margin: 0;
+      letter-spacing: -0.04em;
+      font-size: 20px;
+    }
+
+    .section-desc {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .badge {
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #ecfdf3;
+      color: #047857;
+      border: 1px solid rgba(4, 120, 87, 0.14);
+      white-space: nowrap;
+    }
+
+    .badge.warning {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: rgba(180, 83, 9, 0.16);
+    }
+
+    .badge.danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: rgba(185, 28, 28, 0.16);
+    }
+
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .cap-card {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.7);
+      border-radius: 18px;
+      padding: 13px;
+      min-height: 116px;
+    }
+
+    .cap-card b {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+      font-size: 13px;
+    }
+
+    .cap-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .domain-hero {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .domain-big-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      background: linear-gradient(135deg, rgba(91,95,240,0.18), rgba(16,185,129,0.12));
+      border: 1px solid rgba(91, 95, 240, 0.16);
+    }
+
+    .domain-hero h2 {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.05;
+      letter-spacing: -0.055em;
+    }
+
+    .domain-hero p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .action-btn {
+      min-height: 78px;
+      text-align: left;
+      border-radius: 18px;
+      border: 1px solid rgba(16,24,40,0.09);
+      background: rgba(255,255,255,0.72);
+      padding: 13px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      color: var(--text);
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(91, 95, 240, 0.38);
+      box-shadow: 0 12px 28px rgba(16, 24, 40, 0.1);
+    }
+
+    .action-btn b {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+      letter-spacing: -0.015em;
+    }
+
+    .action-btn span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.42;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .list-box {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(255,255,255,0.65);
+    }
+
+    .list-box h4 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 10px;
+      font-size: 13px;
+      letter-spacing: -0.015em;
+    }
+
+    .token-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .token {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 999px;
+      padding: 7px 9px;
+      background: rgba(91, 95, 240, 0.08);
+      color: #3437a6;
+      font-size: 12px;
+      line-height: 1;
+      border: 1px solid rgba(91, 95, 240, 0.1);
+    }
+
+    .token.special {
+      color: #047857;
+      background: rgba(16, 185, 129, 0.09);
+      border-color: rgba(16, 185, 129, 0.13);
+    }
+
+    .steps {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .steps li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 9px;
+      align-items: start;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .steps li i {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: rgba(16,24,40,0.06);
+      color: var(--text);
+      font-style: normal;
+      font-weight: 900;
+      font-size: 12px;
+    }
+
+    .inspector {
+      position: sticky;
+      top: 98px;
+    }
+
+    .route-card {
+      padding: 18px;
+    }
+
+    .route-status {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(91,95,240,0.1), rgba(16,185,129,0.08));
+      border: 1px solid rgba(91,95,240,0.16);
+      margin-bottom: 14px;
+    }
+
+    .route-status b {
+      display: block;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .route-status span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .route-status .pulse {
+      width: 12px;
+      height: 12px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.12);
+    }
+
+    .kv {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .kv-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 0;
+      border-bottom: 1px dashed rgba(16,24,40,0.12);
+      font-size: 13px;
+    }
+
+    .kv-row:last-child { border-bottom: 0; }
+    .kv-row span:first-child { color: var(--muted); }
+    .kv-row span:last-child { font-weight: 700; line-height: 1.4; }
+
+    .json-box {
+      margin-top: 14px;
+      border: 1px solid rgba(16,24,40,0.12);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0b1020;
+    }
+
+    .json-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.76);
+      font-size: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .copy-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 9px;
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 12px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      color: #d1e7ff;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      max-height: 340px;
+    }
+
+    .prompt-box {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.7);
+      padding: 14px;
+    }
+
+    .prompt-box h4 {
+      margin: 0 0 9px;
+      font-size: 13px;
+    }
+
+    .prompt-box p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .empty-note {
+      padding: 16px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 20;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #101828;
+      color: #fff;
+      box-shadow: 0 16px 40px rgba(16,24,40,0.2);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      font-size: 13px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1220px) {
+      .workspace { grid-template-columns: 300px minmax(0, 1fr); }
+      .inspector { grid-column: 1 / -1; position: static; }
+      .cap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .app { width: min(100% - 22px, 1500px); padding-top: 12px; }
+      .topbar { position: static; align-items: flex-start; flex-direction: column; border-radius: 22px; }
+      .brand { min-width: 0; }
+      .workspace { grid-template-columns: 1fr; }
+      .module-list { max-height: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .query-box { grid-template-columns: 1fr; }
+      .action-grid, .split, .cap-grid { grid-template-columns: 1fr; }
+      .hero-card, .stats-card { border-radius: 24px; padding: 22px; }
+      .domain-hero { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .module-list { grid-template-columns: 1fr; }
+      .mini-grid { grid-template-columns: 1fr; }
+      .kv-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">AR</div>
+        <div>
+          <h1>Agent Router Studio</h1>
+          <p>通用底座 + 垂直领域专家 + 工具路由</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill">路由模式：<strong>General Router</strong></span>
+        <span class="pill">默认不再进入 Coding</span>
+        <span class="pill">一键即达场景</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-card">
+        <div class="eyebrow">⚡ 垂直 Agent 原型</div>
+        <h2>把“只能写代码”的 Agent，升级成 <span>会分流、会交付、会做垂直任务</span> 的工作台。</h2>
+        <p class="hero-desc">
+          用户先看到自己所在的专业领域，点击场景卡片后，系统立即展示：该路由到哪个 Agent、需要哪些通用能力、需要哪些专业工具、会产出什么交付物，以及是否需要人工确认。
+        </p>
+        <div class="query-box">
+          <input id="routerInput" placeholder="试试输入：帮我调研 10 个竞品并生成 PPT / 审一下合同风险 / 分析 Excel 找增长点" />
+          <button class="btn btn-primary" id="routeBtn">智能路由</button>
+        </div>
+      </div>
+
+      <aside class="stats-card">
+        <h3>产品骨架</h3>
+        <p style="color: rgba(255,255,255,0.72); line-height: 1.6; margin: 0; font-size: 13px;">
+          不是把所有能力塞进一个 Prompt，而是用 Router 把用户任务派给正确的专家模块，再调用通用工具和领域工具完成闭环。
+        </p>
+        <div class="mini-grid">
+          <div class="mini-stat"><b>16</b><span>垂直领域模块</span></div>
+          <div class="mini-stat"><b>10</b><span>通用能力层</span></div>
+          <div class="mini-stat"><b>80+</b><span>点击即达动作</span></div>
+          <div class="mini-stat"><b>JSON</b><span>结构化路由输出</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <main class="workspace">
+      <aside class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <h3>垂直领域模块</h3>
+            <p>每个模块都是一个可插拔 Specialist Agent。</p>
+          </div>
+        </div>
+        <div class="search">
+          <input id="moduleSearch" placeholder="搜索：客服、法务、PPT、销售..." />
+        </div>
+        <div class="module-list" id="moduleList"></div>
+      </aside>
+
+      <div class="main-panel">
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h3>通用能力层</h3>
+              <p class="section-desc">所有垂直 Agent 都可以复用这些底层能力。它们决定 Agent 是否“有手有脚”。</p>
+            </div>
+            <span class="badge">Shared Core</span>
+          </div>
+          <div class="cap-grid" id="commonCapabilities"></div>
+        </section>
+
+        <section class="section" id="domainDetail"></section>
+      </div>
+
+      <aside class="panel inspector">
+        <div class="panel-header">
+          <div class="panel-title">
+            <h3>点击后的路由结果</h3>
+            <p>这里模拟用户点击场景后的即时反馈。</p>
+          </div>
+        </div>
+        <div class="route-card" id="routeResult"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">已复制</div>
+
+  <script>
+    const commonCapabilities = [
+      { icon: "🔎", name: "Web Search", desc: "查最新市场、竞品、法规、价格、新闻，给研究类任务补事实。" },
+      { icon: "📚", name: "File / RAG", desc: "读取用户文件、企业知识库、项目资料，并按权限引用来源。" },
+      { icon: "🧭", name: "Browser / Computer", desc: "操作网页后台、表单、SaaS 系统，支持登录后人工确认。" },
+      { icon: "🧮", name: "Code Interpreter", desc: "数据清洗、计算、图表、文件转换、批处理。" },
+      { icon: "📄", name: "Document Writer", desc: "生成 PRD、报告、白皮书、合同摘要、周报和邮件。" },
+      { icon: "📊", name: "Spreadsheet", desc: "生成 Excel、对比表、财务模型、数据透视和运营看板。" },
+      { icon: "🎞️", name: "Slides Generator", desc: "生成汇报 PPT、融资 deck、竞品分析 deck、培训课件。" },
+      { icon: "🧠", name: "Memory / Project State", desc: "记录用户偏好、项目背景、任务进度、历史交付物。" },
+      { icon: "🧩", name: "MCP / API Connector", desc: "连接 CRM、ERP、工单、邮件、日历、飞书、企微、数据库。" },
+      { icon: "🛡️", name: "Guardrail / Eval", desc: "事实检查、权限控制、敏感动作确认、质量评估和日志追踪。" }
+    ];
+
+    const domains = [
+      {
+        id: "research",
+        icon: "🧪",
+        name: "市场调研 / 竞品分析",
+        agent: "research_agent",
+        risk: "低",
+        desc: "从搜索、收集、对比到报告/PPT交付，适合作为通用 Agent 的第一主线。",
+        demand: "创始人、产品经理、投研、咨询、市场团队都需要快速看清赛道和机会。",
+        tags: ["调研", "竞品", "PPT"],
+        common: ["Web Search", "File / RAG", "Spreadsheet", "Slides Generator", "Citation Checker"],
+        special: ["竞品库", "价格抓取", "融资/新闻追踪", "功能矩阵", "SWOT 模板", "机会点评分"],
+        actions: [
+          { title: "调研 10 个竞品", text: "自动找竞品、提取定位/功能/定价/客户/差异点。" },
+          { title: "生成能力矩阵", text: "把竞品能力拆成通用层、垂直层、工具层。" },
+          { title: "输出机会点", text: "根据差异和市场空白给产品切入建议。" },
+          { title: "生成汇报 PPT", text: "把调研结论变成老板/投资人能看的 deck。" }
+        ],
+        workflows: ["定义调研问题与范围", "搜索并筛选高可信来源", "抽取竞品定位、功能、定价、客户", "形成对比表和洞察", "输出报告、PPT、路线图"],
+        outputs: ["竞品对比表", "赛道分析报告", "机会点清单", "产品路线图", "PPT deck"],
+        guardrails: ["所有关键事实必须带来源", "区分事实、推断和建议", "价格/融资等信息标注日期"],
+        sample: "帮我调研 AI Agent 赛道 10 个竞品，输出功能矩阵、商业模式、机会点和 10 页 PPT 大纲。"
+      },
+      {
+        id: "product",
+        icon: "🧱",
+        name: "产品经理 / PRD / 路线图",
+        agent: "product_strategy_agent",
+        risk: "低",
+        desc: "把模糊想法变成需求池、PRD、信息架构、MVP 和迭代路线图。",
+        demand: "适合创业团队、产品负责人、独立开发者做产品定义和迭代规划。",
+        tags: ["PRD", "MVP", "路线图"],
+        common: ["File / RAG", "Document Writer", "Slides Generator", "Memory", "Eval"],
+        special: ["用户故事模板", "需求优先级模型", "PRD 生成器", "用户旅程图", "验收标准库", "Roadmap 模板"],
+        actions: [
+          { title: "生成 PRD", text: "根据一句话想法生成背景、目标、功能和验收标准。" },
+          { title: "拆 MVP", text: "把大产品拆成可上线的第一版范围。" },
+          { title: "做路由架构", text: "规划 Router、Agent、工具、权限、状态和评估。" },
+          { title: "排迭代路线图", text: "按价值/成本/风险生成版本计划。" }
+        ],
+        workflows: ["澄清目标用户和核心场景", "拆需求和用户故事", "设计信息架构和流程", "定义 MVP 和边界", "生成 PRD 与验收标准"],
+        outputs: ["PRD", "需求池", "MVP 范围", "用户旅程", "版本路线图"],
+        guardrails: ["区分 must-have 和 nice-to-have", "避免把技术方案当用户价值", "每个功能要有验收标准"],
+        sample: "把我的 Agent Router 想法整理成一份 PRD，包括 MVP、模块架构、用户流程和验收标准。"
+      },
+      {
+        id: "coding",
+        icon: "💻",
+        name: "编程研发 / DevOps",
+        agent: "coding_agent",
+        risk: "中",
+        desc: "保留原有编码能力，但它只是一个分支，不再是默认入口。",
+        demand: "用于改 bug、读代码库、生成测试、跑命令、部署和排查 CI。",
+        tags: ["代码", "测试", "部署"],
+        common: ["File / RAG", "Code Interpreter", "Memory", "Guardrail"],
+        special: ["Repo Search", "Apply Patch", "Shell", "Git", "Test Runner", "CI Logs", "Package Manager"],
+        actions: [
+          { title: "修复 bug", text: "定位代码、修改文件、补测试、解释变更。" },
+          { title: "代码库问答", text: "理解模块职责、调用链、风险点。" },
+          { title: "生成测试", text: "为核心逻辑补单测/集成测试。" },
+          { title: "部署排障", text: "分析日志、CI、依赖和环境问题。" }
+        ],
+        workflows: ["理解需求和复现路径", "搜索代码和调用链", "制定修改方案", "编辑并运行测试", "总结影响和回滚方案"],
+        outputs: ["代码补丁", "测试用例", "排障报告", "技术设计", "迁移脚本"],
+        guardrails: ["危险命令需确认", "不可泄露密钥", "部署和删除动作需人工批准"],
+        sample: "帮我修复登录接口偶发 500 的 bug，先定位原因，再补测试并说明改动风险。"
+      },
+      {
+        id: "data",
+        icon: "📈",
+        name: "数据分析 / BI",
+        agent: "data_agent",
+        risk: "中",
+        desc: "把 Excel、CSV、数据库和业务问题转成分析结论、图表和可执行建议。",
+        demand: "运营、销售、财务、增长团队都需要低门槛的数据洞察。",
+        tags: ["Excel", "图表", "洞察"],
+        common: ["Code Interpreter", "Spreadsheet", "Document Writer", "File / RAG"],
+        special: ["指标字典", "异常检测", "漏斗分析", "留存分析", "归因模型", "BI 看板模板"],
+        actions: [
+          { title: "分析 Excel", text: "清洗数据、识别异常、找增长点。" },
+          { title: "生成经营看板", text: "根据指标生成周报/月报可视化。" },
+          { title: "做漏斗分析", text: "找转化流失位置和优化动作。" },
+          { title: "预测趋势", text: "基于历史数据做简单预测和风险提示。" }
+        ],
+        workflows: ["识别数据结构和业务指标", "清洗缺失/异常/重复值", "做统计和可视化", "提炼业务洞察", "输出报表和行动建议"],
+        outputs: ["分析报告", "Excel 模型", "图表", "看板字段", "增长建议"],
+        guardrails: ["保留原始数据备份", "解释统计假设", "不把相关性误写成因果"],
+        sample: "分析这份销售 Excel，找出增长最快的渠道、异常订单和下月可以优化的动作。"
+      },
+      {
+        id: "office",
+        icon: "📝",
+        name: "办公文档 / PPT / 邮件",
+        agent: "office_agent",
+        risk: "低",
+        desc: "把会议、材料和想法转成报告、周报、PPT、邮件和任务清单。",
+        demand: "最高频的通用办公入口，适合让用户立刻感到 Agent 能交付。",
+        tags: ["文档", "PPT", "邮件"],
+        common: ["Document Writer", "Slides Generator", "File / RAG", "Email", "Calendar"],
+        special: ["会议纪要模板", "周报模板", "汇报模板", "邮件语气库", "任务拆解器", "格式审校器"],
+        actions: [
+          { title: "生成周报", text: "根据项目状态生成结构化周报和风险点。" },
+          { title: "做 PPT 大纲", text: "把材料改成汇报结构和每页要点。" },
+          { title: "写跟进邮件", text: "根据会议纪要生成客户/团队邮件。" },
+          { title: "整理会议纪要", text: "提炼结论、待办、负责人和截止时间。" }
+        ],
+        workflows: ["读取材料或会议内容", "提炼主题和关键信息", "选择输出模板", "生成文档/PPT/邮件", "检查格式、语气和遗漏"],
+        outputs: ["周报", "会议纪要", "PPT 大纲", "邮件", "任务清单"],
+        guardrails: ["发送邮件前必须确认", "外发材料检查敏感信息", "区分结论和待确认事项"],
+        sample: "把这段会议记录整理成纪要、待办事项，并写一封给客户的跟进邮件。"
+      },
+      {
+        id: "support",
+        icon: "🎧",
+        name: "客服售后 / 工单",
+        agent: "customer_ops_agent",
+        risk: "中",
+        desc: "处理查询、退款、物流、投诉和工单总结，适合做高 ROI 的垂直 Agent。",
+        demand: "客服重复工作多、流程明确，企业愿意为降本和提效付费。",
+        tags: ["客服", "工单", "售后"],
+        common: ["File / RAG", "Browser / Computer", "MCP / API Connector", "Guardrail", "Memory"],
+        special: ["CRM 查询", "订单 API", "物流 API", "退款政策", "工单系统", "升级队列", "话术库"],
+        actions: [
+          { title: "查订单/物流", text: "查询订单状态并生成用户可读回复。" },
+          { title: "处理退款建议", text: "按规则判断是否可退、退多少、需不需要人工。" },
+          { title: "投诉升级", text: "识别高风险投诉并转人工处理。" },
+          { title: "总结工单", text: "把聊天记录转成工单摘要和处理建议。" }
+        ],
+        workflows: ["识别客户意图和情绪", "查询用户/订单/政策", "生成处理方案", "必要时请求人工确认", "更新工单并总结"],
+        outputs: ["客服回复", "工单摘要", "退款建议", "升级原因", "质检报告"],
+        guardrails: ["退款/赔付/改地址需确认", "超金额阈值升级人工", "不得承诺政策外权益"],
+        sample: "客户说没有收到货并要求退款，请查询订单逻辑、生成回复，并判断是否需要升级人工。"
+      },
+      {
+        id: "sales",
+        icon: "🤝",
+        name: "销售 / CRM / 线索跟进",
+        agent: "sales_agent",
+        risk: "中",
+        desc: "从线索研究、客户画像、跟进邮件到 CRM 更新，帮助销售减少机械工作。",
+        demand: "直接影响收入，适合 B 端商业化。",
+        tags: ["CRM", "线索", "邮件"],
+        common: ["Web Search", "Email", "Calendar", "MCP / API Connector", "Memory"],
+        special: ["CRM 字段", "线索评分", "客户画像", "邮件序列", "报价草案", "异议处理库"],
+        actions: [
+          { title: "研究客户", text: "根据公司/联系人生成客户背景和切入点。" },
+          { title: "写跟进邮件", text: "按销售阶段生成个性化邮件。" },
+          { title: "更新 CRM", text: "把会议结论同步到 CRM 字段。" },
+          { title: "生成报价草案", text: "根据客户需求和套餐生成方案。" }
+        ],
+        workflows: ["识别销售阶段", "补充客户背景", "提炼痛点和机会", "生成下一步动作", "同步 CRM 或安排日程"],
+        outputs: ["客户画像", "跟进邮件", "销售话术", "CRM 更新摘要", "报价草案"],
+        guardrails: ["发送邮件需确认", "价格/折扣需权限校验", "不得编造客户信息"],
+        sample: "帮我研究这个潜在客户，生成客户画像、痛点推测、首封跟进邮件和 CRM 更新摘要。"
+      },
+      {
+        id: "marketing",
+        icon: "📣",
+        name: "营销内容 / 增长",
+        agent: "marketing_agent",
+        risk: "低",
+        desc: "生成内容策略、投放方案、SEO、小红书/抖音脚本和增长实验。",
+        demand: "内容和增长团队需要大量创意、测试和复盘。",
+        tags: ["内容", "增长", "投放"],
+        common: ["Web Search", "Document Writer", "Spreadsheet", "Memory", "Eval"],
+        special: ["人群画像", "内容选题库", "A/B 测试模板", "SEO 关键词", "社媒脚本", "投放复盘模板"],
+        actions: [
+          { title: "生成内容日历", text: "按人群、渠道和主题生成一月内容计划。" },
+          { title: "写社媒脚本", text: "生成小红书/抖音/公众号不同风格内容。" },
+          { title: "设计增长实验", text: "输出假设、指标、步骤和复盘方式。" },
+          { title: "竞品内容分析", text: "分析竞品渠道、话术和爆款结构。" }
+        ],
+        workflows: ["定义目标人群和转化目标", "分析竞品与渠道", "生成内容/投放方案", "设计指标和实验", "复盘优化"],
+        outputs: ["内容日历", "脚本", "投放方案", "SEO 关键词表", "增长实验清单"],
+        guardrails: ["避免虚假宣传", "医疗/金融等内容需合规提示", "外发前人工审校"],
+        sample: "给我的 Agent 产品生成一套小红书内容选题、3 条短视频脚本和一周投放实验计划。"
+      },
+      {
+        id: "ecommerce",
+        icon: "🛒",
+        name: "电商运营 / 店铺增长",
+        agent: "ecommerce_ops_agent",
+        risk: "中",
+        desc: "处理商品、活动、评价、库存、竞品价格和店铺运营动作。",
+        demand: "电商场景数据多、后台多、重复动作多，适合浏览器/API Agent。",
+        tags: ["商品", "活动", "价格"],
+        common: ["Browser / Computer", "Spreadsheet", "Web Search", "MCP / API Connector", "Document Writer"],
+        special: ["商品库", "库存接口", "竞品价格监控", "评价分析", "活动日历", "电商后台连接器"],
+        actions: [
+          { title: "优化商品标题", text: "根据关键词和竞品生成标题/卖点。" },
+          { title: "分析差评", text: "聚类差评原因并生成改进方案。" },
+          { title: "活动排期", text: "规划大促节奏、货品和优惠策略。" },
+          { title: "竞品价格监控", text: "抓取价格变化并给调价建议。" }
+        ],
+        workflows: ["读取商品和店铺数据", "对比竞品和关键词", "生成运营动作", "必要时操作后台", "产出复盘和下步建议"],
+        outputs: ["商品优化建议", "活动方案", "差评分析", "调价建议", "店铺周报"],
+        guardrails: ["改价/上下架需确认", "广告预算变更需确认", "避免违规宣传词"],
+        sample: "分析我店铺最近 200 条评价，找出差评原因，并给商品页和客服话术优化方案。"
+      },
+      {
+        id: "hr",
+        icon: "👥",
+        name: "HR / 招聘 / 员工服务",
+        agent: "hr_agent",
+        risk: "中",
+        desc: "招聘筛选、面试安排、入职计划、员工政策问答和 HR 工单。",
+        demand: "HR 流程清晰但信息分散，适合知识库 + 流程 Agent。",
+        tags: ["招聘", "入职", "政策"],
+        common: ["File / RAG", "Email", "Calendar", "Document Writer", "Guardrail"],
+        special: ["JD 生成器", "简历筛选", "面试题库", "员工政策库", "入职清单", "HRIS 连接器"],
+        actions: [
+          { title: "生成 JD", text: "根据岗位要求生成职位描述和筛选条件。" },
+          { title: "筛选简历", text: "提取匹配点、风险点和面试问题。" },
+          { title: "安排面试", text: "生成邀请邮件并找日程空档。" },
+          { title: "新人入职计划", text: "生成 30/60/90 天 onboarding。" }
+        ],
+        workflows: ["识别 HR 场景", "读取岗位/政策/候选人资料", "生成建议和文档", "需要时安排日程", "记录流程状态"],
+        outputs: ["JD", "简历评分", "面试题", "入职计划", "员工政策回复"],
+        guardrails: ["避免歧视性筛选", "员工隐私最小化使用", "offer/薪资需人工确认"],
+        sample: "根据这个岗位需求生成 JD、简历筛选标准和第一轮面试题。"
+      },
+      {
+        id: "legal",
+        icon: "⚖️",
+        name: "法务合同 / 风险审阅",
+        agent: "legal_contract_agent",
+        risk: "高",
+        desc: "辅助审阅合同、提取条款、标注风险和生成修改建议；必须保留人工复核。",
+        demand: "高客单价，但合规风险高，适合做辅助审阅而不是自动法律结论。",
+        tags: ["合同", "风险", "条款"],
+        common: ["File / RAG", "Document Writer", "Citation Checker", "Guardrail", "Memory"],
+        special: ["合同解析器", "条款库", "风险矩阵", "红线工具", "尽调清单", "法务审批流"],
+        actions: [
+          { title: "合同风险审阅", text: "标注付款、违约、赔偿、管辖、IP 等风险。" },
+          { title: "提取关键条款", text: "抽取主体、金额、期限、义务和终止条件。" },
+          { title: "生成修改建议", text: "给出可谈判措辞和替代条款。" },
+          { title: "尽调材料整理", text: "把材料分类、摘要并生成问题清单。" }
+        ],
+        workflows: ["识别合同类型和适用场景", "抽取关键字段和条款", "对照风险矩阵", "生成修改建议", "提示人工复核和不确定项"],
+        outputs: ["风险清单", "条款摘要", "修改建议", "红线说明", "尽调问题清单"],
+        guardrails: ["必须提示非正式法律意见", "高风险结论需人工律师复核", "不得编造法条或案例"],
+        sample: "审一下这份 SaaS 服务合同，列出高风险条款、修改建议和需要律师确认的问题。"
+      },
+      {
+        id: "finance",
+        icon: "💰",
+        name: "财务 / 采购 / 对账",
+        agent: "finance_procurement_agent",
+        risk: "高",
+        desc: "处理发票、报销、供应商比较、采购申请、合同金额和对账异常。",
+        demand: "流程标准化、数据结构强，适合企业内部自动化。",
+        tags: ["发票", "采购", "对账"],
+        common: ["Spreadsheet", "Code Interpreter", "File / RAG", "MCP / API Connector", "Guardrail"],
+        special: ["发票 OCR", "ERP 查询", "供应商库", "采购单", "对账引擎", "审批流", "预算规则"],
+        actions: [
+          { title: "发票分类", text: "识别发票、分类费用、检查缺失字段。" },
+          { title: "供应商比较", text: "按价格、风险、交期、合同条款评分。" },
+          { title: "对账异常分析", text: "找金额、日期、订单和发票不一致。" },
+          { title: "采购申请检查", text: "核对预算、审批、供应商和合同条件。" }
+        ],
+        workflows: ["读取票据/订单/合同", "匹配业务规则和预算", "识别异常和风险", "生成建议", "高风险动作进入审批"],
+        outputs: ["发票分类表", "供应商评分", "对账异常表", "采购建议", "审批摘要"],
+        guardrails: ["付款/转账/审批需人工确认", "财务数据权限分级", "保留操作日志"],
+        sample: "帮我检查这批发票和采购单是否匹配，找出异常并生成一份审批摘要。"
+      },
+      {
+        id: "education",
+        icon: "🎓",
+        name: "教育培训 / 课程设计",
+        agent: "education_agent",
+        risk: "低",
+        desc: "生成课程大纲、教案、练习题、测验、学习路径和培训课件。",
+        demand: "企业培训、在线教育、老师备课都需要可复制内容生产。",
+        tags: ["教案", "课件", "练习"],
+        common: ["Document Writer", "Slides Generator", "File / RAG", "Eval", "Memory"],
+        special: ["课程目标模板", "题库生成", "分层学习路径", "知识点图谱", "评分 Rubric", "课件模板"],
+        actions: [
+          { title: "生成教案", text: "按学习目标生成课程结构和课堂活动。" },
+          { title: "做练习题", text: "生成选择题、简答题和答案解析。" },
+          { title: "生成培训课件", text: "把文档转成课件大纲和讲稿。" },
+          { title: "设计学习路径", text: "按基础程度安排阶段目标和材料。" }
+        ],
+        workflows: ["确定学习对象和目标", "拆知识点", "设计教学活动", "生成练习和评估", "输出课件和讲稿"],
+        outputs: ["教案", "课件", "题库", "学习路径", "评分标准"],
+        guardrails: ["区分知识讲解和考试答案", "避免抄袭教材大段内容", "关注年龄适配"],
+        sample: "为产品经理新人设计一节 90 分钟的 AI Agent 入门课，包括课件大纲、练习和讲稿。"
+      },
+      {
+        id: "healthcare",
+        icon: "🏥",
+        name: "医疗行政 / 病历文书",
+        agent: "healthcare_admin_agent",
+        risk: "高",
+        desc: "仅做行政和文书辅助：病历摘要、随访记录、资料整理；不做自动诊断和治疗决策。",
+        demand: "医疗文书负担重，但必须严格保留医生控制和隐私保护。",
+        tags: ["病历", "随访", "文书"],
+        common: ["Document Writer", "File / RAG", "Guardrail", "Memory", "Citation Checker"],
+        special: ["病历结构模板", "医学术语规范", "随访记录", "隐私脱敏", "医生签名前检查", "质控规则"],
+        actions: [
+          { title: "整理病历草稿", text: "把对话/记录整理成结构化病历草稿。" },
+          { title: "生成随访记录", text: "按模板生成随访摘要和待确认问题。" },
+          { title: "资料脱敏", text: "去除姓名、电话、证件等敏感信息。" },
+          { title: "文书质检", text: "检查遗漏字段和前后矛盾。" }
+        ],
+        workflows: ["读取医患对话或资料", "结构化为文书模板", "标注不确定和需确认内容", "脱敏和质检", "医生签名前确认"],
+        outputs: ["病历草稿", "随访摘要", "脱敏文本", "质检清单", "待医生确认项"],
+        guardrails: ["不得给诊断/处方/治疗建议", "医生必须最终审核", "严格处理个人健康信息"],
+        sample: "把这段医患沟通整理成病历草稿和待医生确认的问题，不要给诊断建议。"
+      },
+      {
+        id: "knowledge",
+        icon: "🏢",
+        name: "企业知识库 / 流程自动化",
+        agent: "company_knowledge_agent",
+        risk: "中",
+        desc: "统一企业文档、制度、项目资料和跨系统流程，让员工少问人、多自助。",
+        demand: "企业最常见痛点是知识分散、流程靠人问人、信息找不到。",
+        tags: ["知识库", "流程", "企业"],
+        common: ["File / RAG", "MCP / API Connector", "Memory", "Guardrail", "Document Writer"],
+        special: ["权限索引", "制度库", "流程库", "工单/审批连接器", "项目空间", "知识更新检测"],
+        actions: [
+          { title: "问公司制度", text: "基于权限回答报销、休假、采购等制度。" },
+          { title: "新人自助问答", text: "回答 onboarding 常见问题并给下一步链接。" },
+          { title: "流程办理助手", text: "引导创建审批、工单或申请。" },
+          { title: "项目资料整理", text: "把项目文件归档、摘要并生成索引。" }
+        ],
+        workflows: ["识别员工问题", "按权限检索知识库", "引用制度或项目资料", "需要时创建流程动作", "记录问题和知识缺口"],
+        outputs: ["制度回答", "流程指引", "项目摘要", "知识缺口", "审批/工单草稿"],
+        guardrails: ["严格遵循文档权限", "回答必须引用内部来源", "敏感流程需要审批"],
+        sample: "员工问差旅报销怎么走，请根据公司制度回答，并给出需要准备的材料清单。"
+      },
+      {
+        id: "personal",
+        icon: "🧳",
+        name: "个人助理 / 日程旅行",
+        agent: "personal_assistant_agent",
+        risk: "中",
+        desc: "处理个人计划、日程、旅行、提醒、邮件和生活任务。",
+        demand: "通用入口，适合展示 Agent 能理解偏好并处理多步骤生活任务。",
+        tags: ["日程", "旅行", "提醒"],
+        common: ["Web Search", "Email", "Calendar", "Browser / Computer", "Memory"],
+        special: ["偏好记忆", "旅行规划", "预算表", "订票/订餐确认", "提醒系统", "地点清单"],
+        actions: [
+          { title: "规划旅行", text: "按预算、偏好、时间生成行程和地图清单。" },
+          { title: "安排日程", text: "找空档、写邀请、生成议程。" },
+          { title: "整理待办", text: "把聊天内容变成任务列表和提醒。" },
+          { title: "邮件助理", text: "读邮件、总结重点、生成回复草稿。" }
+        ],
+        workflows: ["理解目标和约束", "读取日程/偏好/地点信息", "搜索最新信息", "生成计划或草稿", "发送/预订前请求确认"],
+        outputs: ["行程计划", "日程邀请", "待办清单", "邮件草稿", "预算表"],
+        guardrails: ["付款/预订/发送需确认", "保护个人隐私", "价格和营业时间需标注日期"],
+        sample: "帮我规划东京三日游，预算中等，少走路，多安排咖啡馆和展览。"
+      },
+      {
+        id: "workflow",
+        icon: "🔁",
+        name: "低代码工作流 / Agent Builder",
+        agent: "workflow_builder_agent",
+        risk: "中",
+        desc: "让用户把自己的垂直流程配置成 Agent Pack：意图、工具、SOP、权限、输出和评估。",
+        demand: "这是平台化能力，让你从做单个 Agent 变成做 Agent 生态。",
+        tags: ["Builder", "SOP", "插件"],
+        common: ["MCP / API Connector", "File / RAG", "Guardrail", "Eval", "Document Writer"],
+        special: ["意图配置器", "工具注册", "SOP 编排", "权限模板", "输出模板", "评估样例生成器"],
+        actions: [
+          { title: "创建垂直包", text: "输入行业和场景，生成 Agent Pack 配置。" },
+          { title: "注册工具", text: "把 API/MCP/浏览器动作加入工具库。" },
+          { title: "设计 SOP", text: "把业务流程变成可执行步骤。" },
+          { title: "生成评估集", text: "为路由和输出质量生成测试样例。" }
+        ],
+        workflows: ["定义领域和用户意图", "绑定知识库和工具", "配置 SOP 与权限", "定义输出模板", "生成评估集并发布"],
+        outputs: ["Agent Pack", "工具 schema", "SOP 流程", "权限策略", "Eval 测试集"],
+        guardrails: ["工具权限最小化", "高风险动作默认关闭", "发布前必须跑评估"],
+        sample: "帮我创建一个电商客服 Agent Pack，包括意图、工具、SOP、风险规则和测试样例。"
+      }
+    ];
+
+    let selectedId = "research";
+    let currentAction = null;
+
+    const moduleList = document.getElementById("moduleList");
+    const moduleSearch = document.getElementById("moduleSearch");
+    const domainDetail = document.getElementById("domainDetail");
+    const routeResult = document.getElementById("routeResult");
+    const commonWrap = document.getElementById("commonCapabilities");
+    const routerInput = document.getElementById("routerInput");
+    const toast = document.getElementById("toast");
+
+    function riskBadge(risk) {
+      if (risk === "高") return `<span class="badge danger">高风险 · 需人工复核</span>`;
+      if (risk === "中") return `<span class="badge warning">中风险 · 关键动作确认</span>`;
+      return `<span class="badge">低风险 · 可自动交付</span>`;
+    }
+
+    function renderCommonCapabilities() {
+      commonWrap.innerHTML = commonCapabilities.map(cap => `
+        <div class="cap-card">
+          <b>${cap.icon} ${cap.name}</b>
+          <p>${cap.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderModules(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const filtered = domains.filter(d => {
+        const haystack = [d.name, d.agent, d.desc, ...d.tags, ...d.special, ...d.common].join(" ").toLowerCase();
+        return haystack.includes(q);
+      });
+
+      moduleList.innerHTML = filtered.map(d => `
+        <button class="module-card ${d.id === selectedId ? "active" : ""}" data-id="${d.id}">
+          <div class="module-top">
+            <div class="module-icon">${d.icon}</div>
+            <div>
+              <h4>${d.name}</h4>
+              <p>${d.desc}</p>
+            </div>
+          </div>
+          <div class="module-tags">
+            ${d.tags.map(t => `<span class="tag">${t}</span>`).join("")}
+          </div>
+        </button>
+      `).join("") || `<div class="empty-note">没有找到相关模块</div>`;
+
+      document.querySelectorAll(".module-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedId = btn.dataset.id;
+          currentAction = null;
+          renderModules(moduleSearch.value);
+          renderDomain();
+          renderRoute();
+        });
+      });
+    }
+
+    function renderDomain() {
+      const d = domains.find(x => x.id === selectedId);
+      domainDetail.innerHTML = `
+        <div class="section-head">
+          <div class="domain-hero">
+            <div class="domain-big-icon">${d.icon}</div>
+            <div>
+              <h2>${d.name}</h2>
+              <p>${d.desc}</p>
+            </div>
+          </div>
+          ${riskBadge(d.risk)}
+        </div>
+
+        <div class="prompt-box" style="margin-bottom: 16px;">
+          <h4>市场需求 / 用户为什么点这个模块</h4>
+          <p>${d.demand}</p>
+        </div>
+
+        <div class="section-head" style="margin-top: 6px; margin-bottom: 10px;">
+          <div>
+            <h3 style="font-size: 17px;">点击即答场景</h3>
+            <p class="section-desc">用户不用理解 Agent 架构，直接点自己要做的事。</p>
+          </div>
+        </div>
+
+        <div class="action-grid">
+          ${d.actions.map((a, idx) => `
+            <button class="action-btn" data-action-index="${idx}">
+              <b>${a.title}</b>
+              <span>${a.text}</span>
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="split">
+          <div class="list-box">
+            <h4>通用能力 <span class="tag">Core</span></h4>
+            <div class="token-list">${d.common.map(t => `<span class="token">${t}</span>`).join("")}</div>
+          </div>
+          <div class="list-box">
+            <h4>专业能力 <span class="tag">Vertical</span></h4>
+            <div class="token-list">${d.special.map(t => `<span class="token special">${t}</span>`).join("")}</div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="list-box">
+            <h4>领域 SOP</h4>
+            <ol class="steps">${d.workflows.map((s, i) => `<li><i>${i + 1}</i><span>${s}</span></li>`).join("")}</ol>
+          </div>
+          <div class="list-box">
+            <h4>可交付结果</h4>
+            <div class="token-list">${d.outputs.map(t => `<span class="token">${t}</span>`).join("")}</div>
+            <h4 style="margin-top: 16px;">风险规则</h4>
+            <ol class="steps">${d.guardrails.map((s, i) => `<li><i>!</i><span>${s}</span></li>`).join("")}</ol>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll(".action-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const index = Number(btn.dataset.actionIndex);
+          currentAction = d.actions[index];
+          routerInput.value = `${d.sample}`;
+          renderRoute();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function buildPayload(d, action) {
+      return {
+        intent: action ? action.title : d.tags[0],
+        domain: d.name,
+        route: d.agent,
+        risk_level: d.risk,
+        required_common_tools: d.common,
+        required_vertical_tools: d.special,
+        expected_artifacts: d.outputs,
+        guardrails: d.guardrails,
+        plan: d.workflows,
+        sample_prompt: d.sample
+      };
+    }
+
+    function renderRoute(customDomain) {
+      const d = customDomain || domains.find(x => x.id === selectedId);
+      const action = currentAction;
+      const payload = buildPayload(d, action);
+      const json = JSON.stringify(payload, null, 2);
+
+      routeResult.innerHTML = `
+        <div class="route-status">
+          <div>
+            <b>${action ? "已选择：" + action.title : "已选择领域：" + d.name}</b>
+            <span>路由到 ${d.agent}</span>
+          </div>
+          <div class="pulse"></div>
+        </div>
+
+        <div class="kv">
+          <div class="kv-row"><span>Agent</span><span>${d.agent}</span></div>
+          <div class="kv-row"><span>风险等级</span><span>${d.risk}${d.risk === "高" ? " · 必须人工复核" : d.risk === "中" ? " · 关键动作确认" : " · 可自动生成交付物"}</span></div>
+          <div class="kv-row"><span>通用能力</span><span>${d.common.slice(0, 4).join(" / ")}</span></div>
+          <div class="kv-row"><span>专业能力</span><span>${d.special.slice(0, 4).join(" / ")}</span></div>
+          <div class="kv-row"><span>交付物</span><span>${d.outputs.slice(0, 4).join(" / ")}</span></div>
+        </div>
+
+        <div class="prompt-box">
+          <h4>用户可直接发起的 Prompt</h4>
+          <p>${d.sample}</p>
+        </div>
+
+        <div class="json-box">
+          <div class="json-toolbar">
+            <span>router_output.json</span>
+            <button class="copy-btn" id="copyJson">复制 JSON</button>
+          </div>
+          <pre id="jsonPre">${escapeHtml(json)}</pre>
+        </div>
+      `;
+
+      document.getElementById("copyJson").addEventListener("click", async () => {
+        await navigator.clipboard.writeText(json);
+        showToast("已复制路由 JSON");
+      });
+    }
+
+    function routeByQuery(query) {
+      const q = query.toLowerCase();
+      const rules = [
+        { id: "legal", words: ["合同", "法务", "条款", "律师", "风险审阅"] },
+        { id: "finance", words: ["发票", "财务", "采购", "对账", "供应商", "报销"] },
+        { id: "support", words: ["客服", "退款", "售后", "工单", "物流", "投诉"] },
+        { id: "sales", words: ["销售", "crm", "线索", "客户画像", "跟进", "报价"] },
+        { id: "marketing", words: ["营销", "小红书", "抖音", "增长", "投放", "内容", "seo"] },
+        { id: "ecommerce", words: ["电商", "店铺", "商品", "差评", "库存", "大促"] },
+        { id: "hr", words: ["招聘", "简历", "面试", "入职", "hr", "jd"] },
+        { id: "healthcare", words: ["医疗", "病历", "随访", "医生", "患者"] },
+        { id: "education", words: ["课程", "教案", "题库", "培训", "学习路径", "课件"] },
+        { id: "coding", words: ["代码", "bug", "测试", "部署", "接口", "仓库", "git"] },
+        { id: "data", words: ["excel", "csv", "数据", "图表", "看板", "分析"] },
+        { id: "office", words: ["ppt", "周报", "会议纪要", "邮件", "文档", "汇报"] },
+        { id: "knowledge", words: ["制度", "知识库", "流程", "审批", "公司文档"] },
+        { id: "personal", words: ["旅行", "日程", "提醒", "订票", "餐厅", "行程"] },
+        { id: "workflow", words: ["agent pack", "builder", "垂直包", "工作流", "工具注册", "sop"] },
+        { id: "research", words: ["竞品", "调研", "市场", "赛道", "融资", "商业模式"] }
+      ];
+
+      for (const rule of rules) {
+        if (rule.words.some(w => q.includes(w))) return domains.find(d => d.id === rule.id);
+      }
+      return domains.find(d => d.id === "research");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>'"]/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "'": "&#39;",
+        '"': "&quot;"
+      }[c]));
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1600);
+    }
+
+    moduleSearch.addEventListener("input", e => renderModules(e.target.value));
+
+    document.getElementById("routeBtn").addEventListener("click", () => {
+      const query = routerInput.value.trim();
+      if (!query) {
+        showToast("先输入一个任务试试");
+        return;
+      }
+      const d = routeByQuery(query);
+      selectedId = d.id;
+      currentAction = { title: "智能识别任务", text: query };
+      renderModules(moduleSearch.value);
+      renderDomain();
+      renderRoute(d);
+      showToast(`已路由到：${d.name}`);
+    });
+
+    routerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("routeBtn").click();
+    });
+
+    renderCommonCapabilities();
+    renderModules();
+    renderDomain();
+    renderRoute();
+  </script>
+</body>
+</html>
