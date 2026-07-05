@@ -141,7 +141,7 @@ mvn test -DskipTests=false
 - 敏感页面命中规则后，`click` / `fill_form` / `evaluate_script` 等改写型浏览器工具必须单步 HITL 审批，不复用全部放行；读型工具如 `take_snapshot` 仍可继续使用
 - 审计日志为 chrome-devtools 工具追加可选浏览器 metadata：`browser_mode`、`sensitive`、`target_url`，旧格式 JSONL 仍可读取
 
-### 第十五期：Skill 系统 + 内置 web-access skill
+### 第十五期：Skill 系统 + 内置 web-access / research-source skill
 
 把"Agent 该怎么思考"从硬编码 system prompt 抽出，沉淀成可复用单元。每个 Skill 是一个目录：`SKILL.md`（决策手册）+ `references/`（按需读取）+ 可选 `scripts/`（可执行依赖）。
 
@@ -149,6 +149,7 @@ mvn test -DskipTests=false
 - 启动期把启用 skill 的 `name` + `description` 注入三处 Agent 系统提示词索引段（启用上限 20 个，索引段 ≤ 4KB）
 - 内置工具 `load_skill(name)`：LLM 在 system prompt 看到匹配 description 时主动调用，PaiCLI 把 SKILL.md 正文（5KB 截断）写入 `SkillContextBuffer`，下一轮 user message 自动前置注入
 - 内置 web-access skill：决策手册（浏览哲学四步法 + 工具选择表 + 浏览器优先级 + Jina 兜底说明）+ 6 个站点经验文件（mp.weixin / zhuanlan.zhihu / x.com / xiaohongshu / github / juejin）+ cdp-cheatsheet
+- 内置 research-source skill：产品调研 / 研究报告 Agent 的资料源探测、来源分级、本地沉淀和 ND / PRD / phase 交付约束
 - frontmatter 走手写 YAML 子集解析，不引 SnakeYAML；解析失败 stderr 警告但不阻塞启动
 - CLI 命令：`/skill list` / `/skill show <name>` / `/skill on <name>` / `/skill off <name>` / `/skill reload`
 - 启用状态持久化：`~/.paicli/skills.json` 的 `disabled` 列表，默认全启用
@@ -281,7 +282,7 @@ npm run dev
 ```text
    ████████    PaiCLI π  v16.1.0
      ██  ██    Model step-3.5-flash-2603 (step)
-     ██  ██    MCP 4/4 · 61 tools · 2/2 skills · ReAct
+     ██  ██    MCP 4/4 · 61 tools · 3/3 skills · ReAct
      ██  ██    ReAct · Plan · MCP · Browser · Image
      ██  ██
 
@@ -730,7 +731,7 @@ I
 ```text
    ████████    PaiCLI π  v16.1.0
      ██  ██    Model glm-5.1 (glm)
-     ██  ██    MCP 4/4 · 61 tools · 2/2 skills · ReAct
+     ██  ██    MCP 4/4 · 61 tools · 3/3 skills · ReAct
      ██  ██    ReAct · Plan · MCP · Browser · Image
      ██  ██
 
