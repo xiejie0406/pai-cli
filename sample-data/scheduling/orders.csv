@@ -1,0 +1,5 @@
+order_id,customer_level,product_name,product_type,qty,due_date,priority,material
+SO-1001,key,aluminum_control_panel,sheet_metal,120,2026-08-05,1,AL6061
+SO-1002,standard,stainless_mounting_bracket,sheet_metal,300,2026-08-12,2,SUS304
+SO-1003,key,plastic_sensor_housing,injection_molding,800,2026-09-01,2,ABS
+SO-1004,standard,aluminum_control_panel,sheet_metal,80,2026-08-09,3,AL6061

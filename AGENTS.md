@@ -15,7 +15,9 @@
 - 已交付 23 期（ReAct → Plan+DAG → Memory → RAG → Multi-Agent → HITL → 并行工具 → 多模型 → 联网 → MCP 核心 → MCP 高级 → 长上下文 → Chrome DevTools → CDP 会话复用 → Skill → TUI → LSP 诊断 → Side-Git 快照 → Prompt 分层 → Runtime API → 图片输入 → 微信 iLink 通道文本 MVP）
 - 第 24 期核心能力已进源码，待统一验收与文档回补：`edit_file` 局部编辑、`-p/--print` 无头一次性模式、`--continue/--resume` 会话恢复、`~/.paicli/settings.json` 权限规则持久化。
 - `PAI.md` 是 PaiCLI 的项目级记忆文件：启动时自动注入 system prompt，适合团队共享的长期稳定规则；个人/会变化的经验继续用 `/save` 长期记忆。
-- 下一步：OAuth / sampling / recovery 作为后续 MCP 增强
+- 第 30-47 期已完成文档重排、尚未进入代码实现：主线为“PaiCLI 制造业 AI 业务工作台”，由轻量智能 ERP、AI 报价、AI 排产、BI、飞书 + RPA 五个项目包组成，技术能力按业务项目落地，不再单独堆技术期。
+- 第 30-47 期唯一有效路线：`docs/00-product/paicli-manufacturing-ai-workbench-roadmap-30-47.md`；旧 30-54 五业务 Agent 路线已退役，任务众包不再属于主线，企业知识库客服降级为共享 RAG/Evidence 能力。
+- 后续底座增强候选：OAuth / sampling / recovery；是否插入主线以具体业务项目需要为准。
 - Banner 版本：`v16.1.0`，Maven 产物：`paicli-1.0-SNAPSHOT.jar`（两者不一致是正常状态）
 
 ## 运行前提

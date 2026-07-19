@@ -1,0 +1,4 @@
+request_id,customer_type,product_name,product_type,material,qty,due_date,tolerance,notes
+RQ-001,key_account,aluminum_control_panel,sheet_metal,AL6061,120,2026-08-05,+/-0.10mm,"surface anodized black; include packaging"
+RQ-002,standard,stainless_mounting_bracket,sheet_metal,SUS304,300,2026-08-12,+/-0.20mm,"need salt-spray resistant finish"
+RQ-003,new_customer,plastic_sensor_housing,injection_molding,ABS,800,2026-09-01,+/-0.30mm,"prototype mold only; color matte white"

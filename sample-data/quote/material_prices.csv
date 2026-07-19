@@ -1,0 +1,5 @@
+material,unit_price,unit,updated_at,source
+AL6061,28.50,kg,2026-07-01,mock_supplier_catalog
+SUS304,32.80,kg,2026-07-01,mock_supplier_catalog
+ABS,13.20,kg,2026-07-01,mock_supplier_catalog
+POM,18.60,kg,2026-07-01,mock_supplier_catalog

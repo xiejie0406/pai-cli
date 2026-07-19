@@ -1,0 +1,5 @@
+product_id,product_name,category,target_margin
+P-001,aluminum_control_panel,sheet_metal,0.28
+P-002,stainless_mounting_bracket,sheet_metal,0.26
+P-003,plastic_sensor_housing,injection_molding,0.30
+P-004,standard_accessory_pack,accessory,0.22

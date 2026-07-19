@@ -1,0 +1,5 @@
+machine_id,machine_type,daily_capacity_hours,available_from,notes
+MC-LASER-01,laser_cutter,7.0,2026-07-08,main laser cutter
+MC-BEND-01,press_brake,6.5,2026-07-08,bending machine
+MC-INJ-01,injection_machine,8.0,2026-07-08,injection line A
+MC-QC-01,manual_qc,6.0,2026-07-08,manual inspection station

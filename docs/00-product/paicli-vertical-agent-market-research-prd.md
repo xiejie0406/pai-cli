@@ -1,5 +1,7 @@
 # PaiCLI 垂直领域 Agent 市场调研与产品 PRD
 
+> **路线状态说明（2026-07-10）**：本文保留为历史市场调研，不再决定第 30-47 期执行优先级。文中的“先做企业知识库客服”等建议已被制造业 AI 业务工作台路线替代；RAG、Evidence 和飞书连接能力改为嵌入报价、排产、BI 与飞书/RPA 项目。当前路线见 `paicli-manufacturing-ai-workbench-roadmap-30-47.md`。
+
 > 文档版本：v0.1  
 > 调研日期：2026-07-05  
 > 文档目的：调研市面上垂直领域 Agent 的产品形态、行业方向、竞品功能和落地路径，为 PaiCLI 从“编程 Agent 底座”升级为“垂直领域 Agent 产品”提供决策依据。  
@@ -826,4 +828,3 @@ docs/phase-25-vertical-agent-workspace.md
 7. 风险提示。
 
 这样 PaiCLI 就会从“能聊天的 Runtime 前端”变成“垂直 Agent 产品雏形”。
-

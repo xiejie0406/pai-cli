@@ -1,0 +1,4 @@
+material,on_hand_qty,unit,required_locked_qty,reorder_date
+AL6061,92,kg,40,2026-07-12
+SUS304,160,kg,0,2026-07-20
+ABS,300,kg,0,2026-07-18

@@ -1,0 +1,5 @@
+quote_id,product_name,product_type,material,qty,cost,price,margin,won_lost,quoted_at
+Q-2026-011,aluminum_control_panel,sheet_metal,AL6061,100,27.80,39.50,0.296,won,2026-05-18
+Q-2026-018,aluminum_control_panel,sheet_metal,AL6061,200,25.90,36.80,0.296,lost,2026-06-04
+Q-2026-022,stainless_mounting_bracket,sheet_metal,SUS304,500,22.40,31.20,0.282,won,2026-06-15
+Q-2026-027,plastic_sensor_housing,injection_molding,ABS,1000,8.70,12.40,0.298,won,2026-06-23

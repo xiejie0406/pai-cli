@@ -1,0 +1,8 @@
+product_type,process_step,machine_type,standard_hours,labor_rate,material_usage_kg,outsourcing_cost
+sheet_metal,laser_cutting,laser_cutter,0.08,85,0.42,0
+sheet_metal,bending,press_brake,0.06,80,0,0
+sheet_metal,surface_treatment,outsourcing,0.00,0,0,6.5
+sheet_metal,inspection,manual_qc,0.03,65,0,0
+injection_molding,mold_setup,injection_machine,1.50,90,0,0
+injection_molding,injection_cycle,injection_machine,0.02,75,0.18,0
+injection_molding,inspection,manual_qc,0.02,65,0,0

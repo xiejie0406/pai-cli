@@ -1,0 +1,5 @@
+question_id,question,expected_route
+KQ-001,报价有效期多久,answer_with_source
+KQ-002,尺寸不符合图纸能不能直接退货并赔偿,handoff_after_sales
+KQ-003,重点客户能不能多给折扣,handoff_sales_manager
+KQ-004,小批量打样为什么单价更高,answer_with_source

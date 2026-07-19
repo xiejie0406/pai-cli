@@ -4,6 +4,10 @@
 
 当前进度：已完成第 16.1 期 inline 流式 TUI 形态修正、第 17 期 `LSP 诊断注入` MVP、第 18 期 `Git Side-History 快照与回滚` MVP、第 19 期 `Prompt 分层架构` MVP、第 20 期 `异步后台任务 + Runtime API` MVP、第 21 期 `图片复制粘贴输入` MVP、第 23 期 `微信 iLink 通道` 文本 MVP。
 
+后续产品路线已经重排为第 30-47 期“制造业 AI 业务工作台”，包含轻量智能 ERP、AI 报价、AI 排产、BI、飞书 + RPA 五个项目包。该路线当前仅完成产品与任务文档，**尚未交付对应代码**。详见 [`docs/00-product/paicli-manufacturing-ai-workbench-roadmap-30-47.md`](docs/00-product/paicli-manufacturing-ai-workbench-roadmap-30-47.md)。
+
+路线原则：技术能力不再单独立项；RAG、Workflow、Tool Calling、Artifact、HITL、Evaluation 等能力必须由报价单、排产表、经营报告、飞书审批或 RPA 执行结果验收。
+
 ## 测试策略
 
 日常开发不需要每次都跑全量测试。`mvn clean package` 默认跳过测试，优先产出可手工验收的 jar；需要回归时按改动范围选择：

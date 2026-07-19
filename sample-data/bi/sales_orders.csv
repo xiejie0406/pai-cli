@@ -1,0 +1,9 @@
+order_id,order_date,customer_id,product_id,channel,qty,revenue,cost,status
+ORD-001,2026-05-02,C-001,P-001,direct,20,6800,4700,delivered
+ORD-002,2026-05-11,C-002,P-002,marketplace,35,9100,6500,delivered
+ORD-003,2026-05-26,C-003,P-003,direct,12,4800,3100,delivered
+ORD-004,2026-06-04,C-001,P-001,direct,26,8840,6110,delivered
+ORD-005,2026-06-16,C-004,P-004,marketplace,60,7800,6000,delivered
+ORD-006,2026-06-25,C-005,P-002,partner,18,4680,3340,cancelled
+ORD-007,2026-07-03,C-002,P-003,marketplace,16,6400,4220,delivered
+ORD-008,2026-07-04,C-006,P-004,direct,75,9750,7400,delivered

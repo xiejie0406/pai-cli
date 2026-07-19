@@ -1,0 +1,7 @@
+product_type,step_no,process_step,machine_type,hours_per_unit,can_batch
+sheet_metal,1,laser_cutting,laser_cutter,0.08,true
+sheet_metal,2,bending,press_brake,0.06,true
+sheet_metal,3,inspection,manual_qc,0.03,false
+injection_molding,1,mold_setup,injection_machine,1.50,true
+injection_molding,2,injection_cycle,injection_machine,0.02,true
+injection_molding,3,inspection,manual_qc,0.02,false
