@@ -204,7 +204,7 @@ v16.1 抽出 `Renderer` 接口 + 三个实现：
 - `project_context` 会先注入 `PAI.md` 项目记忆，再注入 `/save` 检索到的相关长期记忆和 MCP resource 索引
 - 支持用户级覆盖 `~/.paicli/prompts/...`，支持项目级覆盖 `.paicli/prompts/...`，项目级优先级最高
 - 覆盖是整文件替换；`base.md` 和最终 prompt 必须包含 `## Language`
-- Prompt 改动审计模板见 `docs/prompt-analysis-template.md`
+- Prompt 改动审计模板见 `docs/02-specs/prompt-analysis-template.md`
 
 ### 第二十期：异步后台任务 + Runtime API（MVP）
 
@@ -215,7 +215,7 @@ v16.1 抽出 `Renderer` 接口 + 三个实现：
 - `java -jar target/paicli-1.0-SNAPSHOT.jar serve --http --port 8080` 启动 localhost Runtime API
 - Runtime API 端点：`POST /v1/threads`、`POST /v1/threads/{id}/turns`、`GET /v1/threads/{id}/events`
 - Runtime API 强制要求 `PAICLI_RUNTIME_API_KEY` 或 `-Dpaicli.runtime.api.key`
-- 详细文档见 `docs/phase-20-runtime-api.md`
+- 详细文档见 `docs/05-phases/10-24-platform/phase-20-runtime-api.md`
 
 #### React Web 控制台（MVP）
 
@@ -235,7 +235,7 @@ npm install
 npm run dev
 ```
 
-默认访问 `http://localhost:3000`。如果 3000 已被占用，可执行 `npm run dev -- --port 3001` 并访问 `http://localhost:3001`。开发模式下前端使用 Vite proxy 将 `/v1` 转发到 `http://localhost:8080`，连接页的 Runtime API URL 可留空，只填写 Runtime API Key。手测清单见 `docs/frontend-react-mvp-manual-test.md`。
+默认访问 `http://localhost:3000`。如果 3000 已被占用，可执行 `npm run dev -- --port 3001` 并访问 `http://localhost:3001`。开发模式下前端使用 Vite proxy 将 `/v1` 转发到 `http://localhost:8080`，连接页的 Runtime API URL 可留空，只填写 Runtime API Key。手测清单见 `docs/04-testing/frontend-react-mvp-manual-test.md`。
 
 ### 第二十一期：图片复制粘贴输入（MVP）
 

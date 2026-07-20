@@ -104,7 +104,7 @@ mvn spring-boot:run（Demo 后端）
 | 前端静态页 | `python -m http.server 3000`（在 `docs/website/` 目录） |
 | 编译 jar | `mvn clean package`（默认跳过测试） |
 
-详细说明见 [`docs/local-dev-startup.md`](../local-dev-startup.md)。
+详细说明见 [`docs/03-development/local-dev-startup.md`](../../03-development/local-dev-startup.md)。
 
 ---
 

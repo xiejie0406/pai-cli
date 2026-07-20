@@ -22,11 +22,11 @@
 - 产品 PRD：`docs/00-product/research-product-agent-product-prd.md`
 - 竞品调研与功能矩阵：`docs/00-product/research-product-agent-market-prd.md`
 - 垂直 Agent 总方向调研：`docs/00-product/paicli-vertical-agent-market-research-prd.md`
-- 第 25 期 phase 文档：`docs/phase-25-research-product-agent.md`
+- 第 25 期 phase 文档：`docs/05-phases/25-29-capabilities/phase-25-research-product-agent.md`
 - 来源清单：`docs/research/2026-07-05-research-product-agent/sources.md`
 
 ## 建议下一步
 
 1. 先确认 PRD 里的 P0 范围。
 2. 再确认默认资料库路径是否固定为 `docs/research/`。
-3. 然后按 `docs/phase-25-research-product-agent.md` 从 Day 1 开始实现。
+3. 然后按 `docs/05-phases/25-29-capabilities/phase-25-research-product-agent.md` 从 Day 1 开始实现。

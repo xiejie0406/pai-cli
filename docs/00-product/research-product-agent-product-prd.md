@@ -397,7 +397,7 @@ PRD 回答“做什么、怎么验收”。
 生成：
 
 ```text
-docs/phase-NN-<topic>.md
+docs/05-phases/<阶段组>/phase-NN-<topic>.md
 ```
 
 必须符合项目 `AGENTS.md` 的 phase 文档格式。
@@ -419,7 +419,7 @@ docs/phase-NN-<topic>.md
 | FR-P0-007 | 功能矩阵 | 输出结构化功能对比 | `feature-matrix.md` 生成 |
 | FR-P0-008 | ND 文档 | 输出需求和机会判断 | `ND.md` 生成 |
 | FR-P0-009 | PRD 文档 | 输出产品需求 | `PRD.md` 生成 |
-| FR-P0-010 | Phase 文档 | 输出可执行开发计划 | `phase.md` 或 `docs/phase-*` 生成 |
+| FR-P0-010 | Phase 文档 | 输出可执行开发计划 | `phase.md` 或 `docs/05-phases/<阶段组>/phase-NN-*.md` 生成 |
 
 ### 8.2 P1：产品化体验
 
@@ -506,7 +506,7 @@ docs/research/
 - 在项目根内，符合 PathGuard；
 - 可被 Git 管理；
 - 方便团队共享；
-- 和 `docs/00-product`、`docs/phase-*` 兼容。
+- 和 `docs/00-product`、`docs/05-phases/` 兼容。
 
 ### 11.2 是否叫 Research Agent
 
@@ -553,8 +553,7 @@ docs/research/
 ## 13. 建议下一步
 
 1. 先确认本文档的产品方向和边界。
-2. 修改 `docs/phase-25-research-product-agent.md`，把本地资料库作为 Day 1。
+2. 修改 `docs/05-phases/25-29-capabilities/phase-25-research-product-agent.md`，把本地资料库作为 Day 1。
 3. 先实现 CLI / Runtime 可用的研究工作流。
 4. 再把 Web 前端改成 Research Agent 表单和交付物 tabs。
 5. 最后扩展多源搜索和竞品监控。
-

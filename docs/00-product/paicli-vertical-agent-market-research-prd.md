@@ -814,7 +814,7 @@ MVP 功能：
 建议下一步先写一个正式 phase 文档：
 
 ```text
-docs/phase-25-vertical-agent-workspace.md
+docs/05-phases/25-29-capabilities/phase-25-vertical-agent-workspace.md
 ```
 
 目标不是继续完善聊天页，而是实现：

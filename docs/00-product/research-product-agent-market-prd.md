@@ -344,7 +344,7 @@ PaiCLI 最适合做一个“可执行的研究工作台”：
 | 产品机会分析 | Markdown |
 | PaiCLI PRD | Markdown |
 | 版本路线图 | Markdown |
-| 可执行 phase 文档 | `docs/phase-NN-*.md` |
+| 可执行 phase 文档 | `docs/05-phases/<阶段组>/phase-NN-*.md` |
 
 ### 6.5 用户流程
 
@@ -374,7 +374,7 @@ PaiCLI 最适合做一个“可执行的研究工作台”：
 | FR-006 | 竞品清单 | 按产品、定位、功能、链接整理 | 至少 8 个竞品 |
 | FR-007 | 功能矩阵 | 对比关键功能 | 至少 10 个功能维度 |
 | FR-008 | PRD 生成 | 输出产品定位、目标用户、功能需求、路线图 | 符合项目文档风格 |
-| FR-009 | Phase 文档生成 | 输出符合 `docs/phase-NN-*.md` 模板的开发任务 | 可直接给 Agent 执行 |
+| FR-009 | Phase 文档生成 | 输出符合 `docs/05-phases/<阶段组>/phase-NN-*.md` 模板的开发任务 | 可直接给 Agent 执行 |
 | FR-010 | 来源引用 | 每个关键竞品有来源链接 | 用户能核对来源 |
 
 ### 6.7 P1 功能需求
@@ -492,11 +492,10 @@ Tabs
 ## 9. 建议下一步
 
 1. 先确认 Research Agent 是第一个 P0 Pack。
-2. 按 `docs/phase-25-research-product-agent.md` 开发。
+2. 按 `docs/05-phases/25-29-capabilities/phase-25-research-product-agent.md` 开发。
 3. 第一版先让它能稳定生成：
    - 竞品清单；
    - 功能矩阵；
    - PRD；
    - phase 文档。
 4. 等文档链路跑通，再接 Web 表单和交付物预览。
-

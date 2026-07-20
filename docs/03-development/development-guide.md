@@ -1,5 +1,7 @@
 # PaiCLI 工程开发手册
 
+> 兼容入口（2026-07-19）：本文正文完整保留，未删除、未移动。前后端、Agent、Runtime 和集成实现的项目级规则正在统一收口到 `../specs/development-spec.md`（`Draft`）；本文暂作历史细节参考，冲突或授权问题按根 `AGENTS.md` 和新质量规范处理。
+
 本文件是 PaiCLI 的工程开发手册，用于补充 `AGENTS.md` 中的项目级 AI 协作规则。
 
 本手册只吸收通用工程规范：最小改动、分层职责、接口设计、RAG、SSE、TUI、MCP、安全、测试、文档维护和交付检查。外部项目模板中的业务名称、前端框架、数据库表设计和产品模块不适用于 PaiCLI，已剔除。
@@ -37,6 +39,8 @@
 ```
 
 本文件不重复维护项目定位、已交付期次、常用命令和安全红线，这些统一以 `AGENTS.md` 为准。
+
+项目级规范统一从 `docs/specs/README.md` 路由：角色与交接见 `agent-governance.md`，产品见 `product-spec.md`，功能规格见 `feature-spec.md`，设计见 `architecture-spec.md`，实现见 `development-spec.md`，质量交付见 `quality-delivery-spec.md`。本手册正文作为兼容细节保留。
 
 ## 2. 总体开发原则
 
@@ -88,6 +92,8 @@
 - TUI 行为不确定：查看 `render/`、`cli/`、JLine 相关类和手测文档。
 - 历史文档与现状冲突：以当前代码和 `AGENTS.md` 为准。
 
+完成只读核查后仍存在会影响目标、范围、验收、数据/权限、安全、外部副作用或技术取舍的歧义时，必须停止修改，向用户一次性列出已知事实、待确认问题、选项影响和推荐项；得到确认后再进入设计或编码。执行过程中发现新的关键歧义，按同一规则暂停并重新确认。
+
 禁止编造：
 
 - 不存在的命令。
@@ -99,6 +105,16 @@
 - 不存在的 provider 能力。
 
 ## 3. Java 后端与 CLI 开发规范
+
+### 3.0 模块边界
+
+- `agent`：ReAct、Plan、多 Agent、prompt 与工具编排；不直接承担持久化或外部系统副作用。
+- `runtime`：Runtime API、任务与 SSE 边界；不绕过 Agent、ToolRegistry、HITL 或策略层。
+- `frontend`：`frontend/` React + TypeScript + Vite 控制台，只经 Runtime API 调用后端；不直接使用 provider 密钥或本地文件能力。
+- `integration`：MCP、浏览器、飞书、微信及未来外部适配器，必须隔离 SDK/transport、提供 mock/fake 与幂等、审计、失败恢复边界。
+- `test`：单元、集成与手测证据；外部依赖使用 mock/in-memory 作为自动化基线。
+
+跨越两个及以上模块，或改变数据/API/状态/外部副作用时，开发前需链接相应架构设计与契约；不要只在实现中隐含接口约定。
 
 ### 3.1 包结构
 
@@ -209,6 +225,21 @@ wechat/      微信 iLink 通道
 - API Key 校验。
 - SSE 事件可重放或至少可诊断。
 - 错误返回可读，不暴露密钥、路径和内部 prompt。
+
+### 3.5 前端 React/Vite 实施约定
+
+`frontend/` 是当前唯一 Web 控制台，实际技术栈为 React 18、TypeScript、Vite、TanStack Query 和 Zustand。前端规范归并在本手册，不另建 `frontend-guide.md`：
+
+- `src/components/` 只负责可复用展示和交互；Runtime API 请求集中在 `src/api/`，SSE/事件订阅集中在 `src/hooks/`，跨组件 UI 状态放 `src/store/`，协议类型放 `src/types/`。
+- 浏览器只通过 Runtime API 访问 Agent，不持有 LLM provider key，不直接读写本地文件，不绕过后端认证、PathGuard、HITL 或审计。
+- API 类型、事件类型和状态转换优先显式建模；未知事件必须保留可诊断信息，不得因新增 event type 让页面崩溃。
+- 连接中、运行中、空态、失败、取消和重连都要有可观察反馈；请求失败后必须恢复可操作状态，不能永久禁用输入或 loading。
+- CSS 和组件样式沿用现有 `frontend/src/styles.css` 与目录约定；新增页面要考虑窄屏、键盘焦点、表单标签、对比度和错误信息可读性。
+- 当前前端没有独立自动化测试 runner，最低验证是 `npm run typecheck`、`npm run build` 和 `docs/04-testing/frontend-react-mvp-manual-test.md` 的逐条手测；不得声称存在未配置的 Vitest/Jest/Playwright 覆盖。
+
+### 3.6 Demo 后端边界
+
+`demo/` 是独立的 Spring Boot 示例，仅用于 REST/Agent 工具演示；它不是 PaiCLI 主业务后端，也不能替代 `src/main/java/com/paicli/runtime/` 的 Runtime API 契约。修改 demo 时保持其独立 Maven 配置和 smoke test，不把 demo 的接口或依赖反向写入主产品规范。
 
 ## 4. 工具开发规范
 
@@ -453,6 +484,15 @@ AI 输入输出必须注意：
 - 不可公开的企业敏感信息。
 - 可复用的登录态 token。
 
+样例数据进入公共仓库前必须记录来源类型（合成、公开许可或已脱敏）、脱敏方法、允许用途和禁止用途。`sample-data/` 不得被描述为生产事实或已实现业务能力的证明。
+
+## 10.5 实施期最低证据
+
+- 代码变更关联需求/Phase、设计/契约和提交或差异链接。
+- 纯逻辑、解析、状态转换、策略或计算变更提供单元测试；外部集成提供 mock/fake 自动化入口；交互界面提供逐条手测记录。
+- 失败、降级、审批拒绝和恢复路径与正常路径同等需要证据。
+- 未经用户明确要求，不主动执行构建、测试、启动或发布；在验收记录中标明未执行原因与待执行命令，不能把“未执行”写成“通过”。
+
 ## 11. 文档维护规范
 
 ### 11.1 文档分层建议
@@ -464,9 +504,14 @@ AGENTS.md                 项目级 AI 协作总入口
 PAI.md                    项目级长期稳定记忆
 README.md                 用户安装、使用、能力说明
 ROADMAP.md                期次状态表与后续规划
+docs/00-product/          产品流程、调研、PRD、原型和路线
+docs/01-design/           架构、契约、设计图和交互约束
+docs/02-specs/            功能规格、实施与验收模板
 docs/03-development/      工程开发规范
-docs/phase-*.md           各期开发任务书
-docs/项目文档/            对外教程文章归档
+docs/04-testing/          测试策略、质量门禁和交付证据
+docs/05-phases/           各期开发任务书与阶段教程
+docs/research/            调研证据与研究档案
+docs/superpowers/         具体设计记录和实施计划
 docs/analysis/            差距分析、命令审查、竞品对标
 docs/reference/           深入实现参考
 ```
@@ -606,6 +651,8 @@ docs/reference/           深入实现参考
 6. 更新联动文档
 7. 总结验证、风险和后续建议
 ```
+
+补充执行门禁：在上述步骤前，先区分已确认事实、暂定假设、风险和待确认问题；有关键歧义时先询问并等待确认，再列出最小改动范围、设计和验证方式。执行中发现新的关键歧义时暂停并重新确认。
 
 每一步都应保证当前功能可验证，不要一次性堆太多不可验证改动。
 

@@ -83,7 +83,7 @@ React + TypeScript + Vite + TanStack Query + Zustand
 | `frontend/src/components/EventTimeline.tsx` | 事件时间线 |
 | `frontend/src/components/StatusBar.tsx` | 状态展示 |
 | `frontend/src/styles.css` | 全局样式 |
-| `docs/frontend-react-mvp-manual-test.md` | 手测清单 |
+| `docs/04-testing/frontend-react-mvp-manual-test.md` | 手测清单 |
 
 ### 可能联动
 
@@ -111,7 +111,7 @@ React + TypeScript + Vite + TanStack Query + Zustand
 **文档产物**：
 
 - 更新本计划 Day 1 执行记录。
-- 新增或更新 `docs/frontend-react-mvp-manual-test.md`，写入 Day 1 手测项。
+- 新增或更新 `docs/04-testing/frontend-react-mvp-manual-test.md`，写入 Day 1 手测项。
 
 **验收**：
 
@@ -157,7 +157,7 @@ npm run dev
 
 **文档产物**：
 
-- 更新 `docs/frontend-react-mvp-manual-test.md` 的连接测试步骤。
+- 更新 `docs/04-testing/frontend-react-mvp-manual-test.md` 的连接测试步骤。
 - 如连接方式和设计文档不一致，同步更新设计文档。
 
 **验收**：
@@ -201,7 +201,7 @@ npm run dev
 
 **文档产物**：
 
-- 更新 `docs/frontend-react-mvp-manual-test.md` 的聊天流程测试。
+- 更新 `docs/04-testing/frontend-react-mvp-manual-test.md` 的聊天流程测试。
 - 记录事件类型和 UI 映射关系。
 
 **验收**：
@@ -245,7 +245,7 @@ npm run dev
 
 **文档产物**：
 
-- 更新 `docs/frontend-react-mvp-manual-test.md` 的错误态测试。
+- 更新 `docs/04-testing/frontend-react-mvp-manual-test.md` 的错误态测试。
 - 如新增事件展示约定，同步更新设计文档的 Runtime API 契约章节。
 
 **验收**：
@@ -272,7 +272,7 @@ npm run dev
 
 **文档产物**：
 
-- `docs/frontend-react-mvp-manual-test.md`
+- `docs/04-testing/frontend-react-mvp-manual-test.md`
   - 完整手测清单
   - 每项操作和预期结果
 - `README.md`
@@ -301,7 +301,7 @@ npm run build
 
 ## 5. 手测清单要求
 
-`docs/frontend-react-mvp-manual-test.md` 至少包含：
+`docs/04-testing/frontend-react-mvp-manual-test.md` 至少包含：
 
 1. 首次打开前端，未配置 Runtime API。
 2. API Key 错误。
@@ -353,7 +353,7 @@ docs(frontend): add Web console manual test guide
 
 1. 启动 Runtime API。
 2. 启动 `frontend/` Vite dev server。
-3. 按 `docs/frontend-react-mvp-manual-test.md` 逐项验收。
+3. 按 `docs/04-testing/frontend-react-mvp-manual-test.md` 逐项验收。
 4. 如验收通过，再决定是否把 Web 控制台写入 `AGENTS.md` 项目快照。
 
 ---
@@ -366,7 +366,7 @@ docs(frontend): add Web console manual test guide
 - Day 2：已实现 `src/api/runtime.ts`、`src/types/runtime.ts` 和连接页，默认通过 Vite proxy 使用 `/v1`。
 - Day 3：已实现 Chat 主流程、消息气泡、Markdown 渲染、highlight.js 代码高亮和事件轮询 hook。
 - Day 4：已实现事件时间线、运行状态栏、失败态处理和未知事件 raw data 展示。
-- Day 5：已新增 `docs/frontend-react-mvp-manual-test.md`，并在 `README.md` 补充 Runtime API + Web 前端启动说明。
+- Day 5：已新增 `docs/04-testing/frontend-react-mvp-manual-test.md`，并在 `README.md` 补充 Runtime API + Web 前端启动说明。
 
 未执行的验证：
 

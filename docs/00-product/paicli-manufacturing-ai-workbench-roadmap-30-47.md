@@ -2,7 +2,7 @@
 
 > 本文是第 30-47 期唯一执行路线。详细决策见 `docs/superpowers/specs/2026-07-10-manufacturing-ai-workbench-roadmap-design.md`。
 >
-> 路线状态：已规划、未实现。每一期开始前以对应 `docs/phase-NN-*.md` 为任务书。
+> 路线状态：已规划、未实现。每一期开始前以 `docs/05-phases/30-47-manufacturing/` 下对应阶段文档为任务书。
 
 ## 1. 总目标
 
@@ -90,24 +90,24 @@
 
 | 期次 | 文档 |
 |---:|---|
-| 30 | `docs/phase-30-manufacturing-ai-workbench-product.md` |
-| 31 | `docs/phase-31-business-case-data-service.md` |
-| 32 | `docs/phase-32-manufacturing-ai-workbench-mvp.md` |
-| 33 | `docs/phase-33-quote-cost-engine.md` |
-| 34 | `docs/phase-34-quote-agent-workflow-evidence.md` |
-| 35 | `docs/phase-35-quote-risk-approval-artifacts.md` |
-| 36 | `docs/phase-36-quote-workbench-evaluation-demo.md` |
-| 37 | `docs/phase-37-scheduling-domain-constraints.md` |
-| 38 | `docs/phase-38-explainable-scheduling-engine.md` |
-| 39 | `docs/phase-39-scheduling-risk-workflow.md` |
-| 40 | `docs/phase-40-scheduling-workbench-evaluation-demo.md` |
-| 41 | `docs/phase-41-bi-data-quality-semantic-layer.md` |
-| 42 | `docs/phase-42-bi-agentic-analysis.md` |
-| 43 | `docs/phase-43-bi-dashboard-report-evaluation.md` |
-| 44 | `docs/phase-44-feishu-connector-business-entry.md` |
-| 45 | `docs/phase-45-feishu-approval-doc-notification.md` |
-| 46 | `docs/phase-46-rpa-legacy-erp-automation.md` |
-| 47 | `docs/phase-47-integrated-demo-docs-portfolio.md` |
+| 30 | `docs/05-phases/30-47-manufacturing/phase-30-manufacturing-ai-workbench-product.md` |
+| 31 | `docs/05-phases/30-47-manufacturing/phase-31-business-case-data-service.md` |
+| 32 | `docs/05-phases/30-47-manufacturing/phase-32-manufacturing-ai-workbench-mvp.md` |
+| 33 | `docs/05-phases/30-47-manufacturing/phase-33-quote-cost-engine.md` |
+| 34 | `docs/05-phases/30-47-manufacturing/phase-34-quote-agent-workflow-evidence.md` |
+| 35 | `docs/05-phases/30-47-manufacturing/phase-35-quote-risk-approval-artifacts.md` |
+| 36 | `docs/05-phases/30-47-manufacturing/phase-36-quote-workbench-evaluation-demo.md` |
+| 37 | `docs/05-phases/30-47-manufacturing/phase-37-scheduling-domain-constraints.md` |
+| 38 | `docs/05-phases/30-47-manufacturing/phase-38-explainable-scheduling-engine.md` |
+| 39 | `docs/05-phases/30-47-manufacturing/phase-39-scheduling-risk-workflow.md` |
+| 40 | `docs/05-phases/30-47-manufacturing/phase-40-scheduling-workbench-evaluation-demo.md` |
+| 41 | `docs/05-phases/30-47-manufacturing/phase-41-bi-data-quality-semantic-layer.md` |
+| 42 | `docs/05-phases/30-47-manufacturing/phase-42-bi-agentic-analysis.md` |
+| 43 | `docs/05-phases/30-47-manufacturing/phase-43-bi-dashboard-report-evaluation.md` |
+| 44 | `docs/05-phases/30-47-manufacturing/phase-44-feishu-connector-business-entry.md` |
+| 45 | `docs/05-phases/30-47-manufacturing/phase-45-feishu-approval-doc-notification.md` |
+| 46 | `docs/05-phases/30-47-manufacturing/phase-46-rpa-legacy-erp-automation.md` |
+| 47 | `docs/05-phases/30-47-manufacturing/phase-47-integrated-demo-docs-portfolio.md` |
 
 ## 8. 阶段门与停止条件
 

@@ -134,53 +134,31 @@ demo/
 
 ```text
 docs/
+├── specs/                           项目级规范唯一目录与路由入口
 ├── 00-product/
+├── 01-design/                       设计、架构、契约和原型约束入口
+├── 02-specs/                        功能规格与实施验收模板
 ├── 03-development/
+├── 04-testing/                      测试策略、质量门禁和交付证据
+├── 05-phases/                       阶段实现文档与阶段教程
+│   ├── 01-09-foundation/
+│   ├── 10-24-platform/
+│   ├── 25-29-capabilities/
+│   └── 30-47-manufacturing/
+├── 06-development-records/          实际开发过程、实时进度、差异和交接证据
+├── 07-reference-materials/           非规范性的背景、对标、外部案例和辅助资料
+├── analysis/                         差距分析、对标和评测要求
+├── reference/                        Agent、MCP、浏览器和实现参考
 ├── research/
 ├── superpowers/
 │   ├── plans/
 │   └── specs/
 ├── website/
-├── 项目文档/
-├── 2026-07-01-claude-code-gap-analysis.md
-├── agents-reference.md
-├── browser-use-claude-code-integration.md
-├── claude-code-benchmark-requirements.md
-├── code-search-golden-set.md
-├── frontend-react-mvp-manual-test.md
-├── inline-tui-manual-tests.md
-├── inline-tui-pivot.md
-├── local-dev-startup.md
-├── mcp-implementation.md
-├── nd-paicli-architecture.md
-├── nd-vertical-agent-requirements.md
-├── phase-10-mcp-core.md
-├── phase-11-mcp-advanced.md
-├── phase-12-long-context.md
-├── phase-13-chrome-devtools-mcp.md
-├── phase-14-cdp-session-reuse.md
-├── phase-15-skill-system.md
-├── phase-16-tui-productization.md
-├── phase-17-lsp-diagnostics.md
-├── phase-18-side-history-snapshot.md
-├── phase-19-prompt-layering.md
-├── phase-20-runtime-api.md
-├── phase-21-image-input.md
-├── phase-21-image-input-manual-test.md
-├── phase-22-jline-interaction-upgrade.md
-├── phase-23-wechat-channel.md
-├── phase-24-all-commands-review.md
-├── phase-25-information-retrieval.md
-├── phase-25-research-product-agent.md
-├── phase-26-productivity.md
-├── phase-27-communication.md
-├── phase-28-business-automation.md
-├── phase-29-data-analysis.md
-├── prompt-analysis-template.md
 ├── project-structure-guide.md
-├── react-design.md
-└── 技术栈总览.md
+└── README / 索引文件（如有）
 ```
+
+`docs/specs/` 是当前已建立的项目级规范目录；`docs/product/`、`docs/designs/`、`docs/phases/`、`docs/development-records/` 和 `docs/reference-materials/` 是目标产物目录，目前尚未完成迁移。旧编号目录继续作为兼容路径，迁移、移动或删除必须逐文件取得用户确认。
 
 ### 5.1 产品文档
 
@@ -211,7 +189,8 @@ docs/00-product/
 
 ```text
 docs/03-development/
-└── development-guide.md
+├── development-guide.md
+└── local-dev-startup.md
 ```
 
 | 文件 | 作用 |
@@ -244,7 +223,53 @@ docs/research/
 | `2026-07-05-research-channel-feasibility/` | 研究渠道可行性材料。 |
 | `2026-07-05-research-product-agent/` | 研究型产品 Agent 材料。 |
 
-### 5.4 superpowers 计划与设计
+### 5.4 分析与参考
+
+```text
+docs/analysis/
+├── 2026-07-01-claude-code-gap-analysis.md
+└── claude-code-benchmark-requirements.md
+
+docs/reference/
+├── agents-reference.md
+├── browser-use-claude-code-integration.md
+└── mcp-implementation.md
+```
+
+分析文档用于差距、对标和评测；参考文档用于实现行为、外部集成和底层说明。它们不是新的产品需求或开发规范入口。
+
+#### 5.4.1 开发记录与参考资料
+
+```text
+docs/06-development-records/
+├── README.md
+└── YYYY-MM-DD-<topic>.md
+
+docs/07-reference-materials/
+└── README.md
+```
+
+- `docs/06-development-records/` 只记录实际发生的工作、时间线、差异、验证状态、阻塞和角色交接，不复制开发规范或 Phase 任务书。
+- `docs/07-reference-materials/` 保存非规范性的背景、对标、案例和外部资料；资料不能覆盖当前代码、已批准 Spec 或专题规范。
+- 现有 `docs/analysis/`、`docs/codex-modes/` 和 `docs/reference/` 暂不移动；待用户确认迁移映射后再处理旧路径和交叉引用。
+
+### 5.5 规范入口
+
+项目级规范统一从 `docs/specs/README.md` 进入。旧编号目录中的规范正文暂时保留为兼容入口；未获用户二次确认前不删除、不移动，也不在新旧位置双写规则。
+
+| 新入口 | 唯一职责 |
+|---|---|
+| `docs/specs/agent-governance.md` | 六个角色模式、澄清门禁、生命周期和交接 |
+| `docs/specs/product-spec.md` | 调研、竞品/案例、PRD、旅程、原型和产品评审 |
+| `docs/specs/feature-spec.md` | Canonical Feature Spec、字段、`AC-*` 和追溯 |
+| `docs/specs/architecture-spec.md` | C4、数据、API/事件、状态、时序、安全和回滚设计 |
+| `docs/specs/development-spec.md` | 前后端、Agent、Runtime、工具、MCP、RAG、TUI 和集成实现 |
+| `docs/specs/quality-delivery-spec.md` | 测试/验收授权、DoR/DoD、证据、发布、回滚和 Git 门禁 |
+| `docs/specs/documentation-spec.md` | 文档分类、状态、记录、参考资料、迁移和删除保护 |
+
+`frontend-guide.md`、`backend-guide.md`、`prd-template.md`、`acceptance-template.md` 和 `design-system.md` 不作为独立规范入口；前后端编码在同一个开发规范中，产品与原型在同一个产品规范中，避免同一规则维护多份。
+
+### 5.6 superpowers 计划与设计
 
 ```text
 docs/superpowers/
@@ -261,7 +286,7 @@ docs/superpowers/
 | `plans/` | 具体实现计划。 |
 | `specs/` | 大型功能或规范的设计文档。 |
 
-### 5.5 website 静态站点
+### 5.7 website 静态站点
 
 ```text
 docs/website/
@@ -278,36 +303,30 @@ docs/website/
 | `script.js` | 页面交互逻辑。 |
 | `styles.css` | 页面样式。 |
 
-### 5.6 项目文章
+### 5.8 阶段实现文档
+
+阶段任务书、验收说明和早期教程统一归档在 `docs/05-phases/`，按阶段范围分组；目录入口和归档规则见 [`docs/05-phases/README.md`](05-phases/README.md)。
 
 ```text
-docs/项目文档/
-├── 01 ... ReAct 循环 + Tool Call ...
-├── 02 ... Plan-and-Execute ...
-├── ...
-└── 13 ... GLM-5V ...
+docs/05-phases/
+├── 01-09-foundation/       第 1-9 期：Agent 基础能力
+├── 10-24-platform/         第 10-24 期：平台与交互能力
+├── 25-29-capabilities/     第 25-29 期：业务能力扩展
+└── 30-47-manufacturing/    第 30-47 期：制造业 AI 工作台主线
 ```
 
-这个目录是面向文章/教程风格的阶段总结，从 ReAct、Plan、Memory、RAG、MCP、浏览器、Skill 到图像输入。
-
-### 5.7 docs 根部文档
+### 5.9 其他专题文档
 
 | 文件 | 作用 |
 |------|------|
-| `agents-reference.md` | Agent 行为参考说明。 |
-| `browser-use-claude-code-integration.md` | browser-use 集成 Claude Code 教程。 |
-| `mcp-implementation.md` | MCP 实现说明。 |
-| `nd-paicli-architecture.md` | PaiCLI 架构说明。 |
-| `nd-vertical-agent-requirements.md` | 垂直 Agent 需求说明。 |
-| `local-dev-startup.md` | 本地开发启动说明。 |
-| `inline-tui-*` | inline TUI 设计/手测资料。 |
-| `phase-10-*` 至 `phase-29-*` | 各阶段开发任务、验收或设计文档。 |
-| `frontend-react-mvp-manual-test.md` | 前端 MVP 手测说明。 |
-| `claude-code-benchmark-requirements.md` | Claude Code 对标/评测需求。 |
-| `code-search-golden-set.md` | 代码检索黄金集说明。 |
-| `prompt-analysis-template.md` | Prompt 分析模板。 |
-| `react-design.md` | ReAct 设计说明。 |
-| `技术栈总览.md` | 技术栈总览。 |
+| `docs/00-product/nd-vertical-agent-requirements.md` | 垂直 Agent 需求说明。 |
+| `docs/01-design/nd-paicli-architecture.md` | PaiCLI 架构说明。 |
+| `docs/01-design/react-design.md` | ReAct 设计说明。 |
+| `docs/01-design/技术栈总览.md` | 技术栈总览。 |
+| `docs/02-specs/prompt-analysis-template.md` | Prompt 分析模板。 |
+| `docs/04-testing/frontend-react-mvp-manual-test.md` | 前端 MVP 手测说明。 |
+| `docs/04-testing/code-search-golden-set.md` | 代码检索黄金集说明。 |
+| `docs/05-phases/10-24-platform/inline-tui-*` | inline TUI 设计与手测资料。 |
 | `project-structure-guide.md` | 本文件，项目结构说明。 |
 
 ---
@@ -883,12 +902,12 @@ tools/
 
 ```text
 1. AGENTS.md
-2. docs/03-development/development-guide.md
-3. README.md
-4. src/main/java/com/paicli/cli/Main.java
-5. src/main/java/com/paicli/agent/Agent.java
-6. src/main/java/com/paicli/tool/ToolRegistry.java
-7. src/main/java/com/paicli/prompt/PromptAssembler.java
+2. docs/specs/README.md
+3. docs/specs/agent-governance.md
+4. 按任务读取 docs/specs/ 下对应主题规范
+5. 对应 PRD / Feature Spec / 设计 / Phase / 开发记录
+6. README.md
+7. 相关源码、测试与 docs/reference/ 实现参考
 8. docs/project-structure-guide.md
 ```
 
@@ -907,3 +926,13 @@ Skill：src/main/java/com/paicli/skill/ 和 src/main/resources/skills/
 微信通道：src/main/java/com/paicli/wechat/
 ```
 
+如果是继续一个正在进行的任务，建议按以下顺序阅读：
+
+```text
+1. AGENTS.md
+2. docs/specs/README.md 及当前模式对应的主题规范
+3. 对应 PRD / Feature Spec / 设计 / Phase
+4. docs/06-development-records/ 下对应日期和主题的开发记录
+5. 相关代码差异和 docs/reference/ 实现参考
+6. docs/07-reference-materials/（仅在需要背景或对标资料时）
+```

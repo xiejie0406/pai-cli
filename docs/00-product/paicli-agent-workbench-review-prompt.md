@@ -8,7 +8,7 @@
 3. docs/superpowers/specs/2026-07-10-manufacturing-ai-workbench-roadmap-design.md
 4. docs/00-product/paicli-manufacturing-ai-workbench-prd.md
 5. docs/00-product/paicli-manufacturing-ai-workbench-roadmap-30-47.md
-6. docs/phase-30-* 到 docs/phase-47-* 的全部任务书
+6. docs/05-phases/30-47-manufacturing/ 下第 30-47 期的全部任务书
 7. 报价、排产、BI、轻量 ERP、飞书/RPA 五份 PRD
 
 请严格审查：
@@ -24,4 +24,3 @@
 
 输出：总体结论、依赖问题、逐期问题、缺失验收、优先修改清单、是否可以进入第 30 期实现。
 ```
-
